@@ -2,7 +2,7 @@ import { AlertTriangle, Percent, Coins, Droplet, Flame, Landmark } from "lucide-
 import type { RiesgoPais, InflacionMensual, RiesgoPaisHistoryEntry, CommodityQuote, ReservasBCRA, ReservasHistoryEntry } from "@/lib/types";
 import { formatPoints, formatPercentUnsigned, formatUSD } from "@/lib/formatters/currency";
 import { formatDateOnly, formatMonthYear } from "@/lib/formatters/date";
-import { INDICATOR_DEFINITIONS } from "@/lib/constants/definitions";
+import { getCotizacionHref } from "@/lib/constants/cotizaciones";
 import IndicatorCard from "./IndicatorCard";
 import VariationBadge from "../ui/VariationBadge";
 
@@ -24,7 +24,8 @@ function CommodityChangeBadge({ changePercent }: { changePercent: number }) {
 }
 
 function RiesgoChangeBadge({ changePercent }: { changePercent: number }) {
-  return <VariationBadge value={changePercent} />;
+  // A lower country risk is good news.
+  return <VariationBadge value={changePercent} inverseSemantic />;
 }
 
 /**
@@ -74,20 +75,10 @@ export default function IndicatorsStrip({
         icon={<AlertTriangle size={20} />}
         iconBg="var(--color-negative-bg)"
         iconColor="var(--color-negative)"
-        label="Riesgo Pais"
+        label="Riesgo País"
         value={riesgoPais ? `${formatPoints(riesgoPais.valor)} pts` : ""}
         dateLabel={riesgoPais ? `Datos al ${formatDateOnly(riesgoPais.fecha)}` : undefined}
-        infoModal={
-          riesgoHistory && riesgoHistory.length > 0
-            ? {
-                title: "Riesgo Pais",
-                kind: "riesgo",
-                data: riesgoHistory,
-                definition: INDICATOR_DEFINITIONS.riesgoPais,
-                updateTime: riesgoPais?.fecha,
-              }
-            : undefined
-        }
+        href={getCotizacionHref("riesgo-pais")}
         sparkline={
           riesgoHistory && riesgoHistory.length > 0
             ? {
@@ -110,16 +101,10 @@ export default function IndicatorsStrip({
         icon={<Percent size={20} />}
         iconBg="var(--color-accent-light)"
         iconColor="var(--color-accent)"
-        label="Inflacion Mensual (IPC)"
+        label="Inflación Mensual (IPC)"
         value={inflacion ? formatPercentUnsigned(inflacion.valor) : ""}
         dateLabel={inflacion ? formatMonthYear(inflacion.fecha) : undefined}
-        infoModal={{
-          title: "Inflacion Mensual",
-          kind: "inflacion",
-          data: inflacionHistory ?? [],
-          definition: INDICATOR_DEFINITIONS.inflacion,
-          updateTime: inflacion?.fecha,
-        }}
+        href={getCotizacionHref("inflacion")}
         sparkline={
           inflacionHistory && inflacionHistory.length > 0
             ? {
@@ -155,18 +140,7 @@ export default function IndicatorsStrip({
         iconColor="rgb(234, 179, 8)"
         label="Oro"
         value={gold ? formatUSD(gold.price) : ""}
-        dateLabel={gold ? undefined : undefined}
-        infoModal={
-          goldHistory && goldHistory.length > 0
-            ? {
-                title: "Oro (Gold Futures)",
-                kind: "commodity",
-                data: goldHistory,
-                definition: INDICATOR_DEFINITIONS.oro,
-                updateTime: gold?.fecha,
-              }
-            : undefined
-        }
+        href={getCotizacionHref("GC=F")}
         sparkline={
           goldHistory && goldHistory.length > 0
             ? {
@@ -189,17 +163,7 @@ export default function IndicatorsStrip({
         iconColor="var(--text-primary)"
         label="Petróleo Brent"
         value={brent ? formatUSD(brent.price) : ""}
-        infoModal={
-          brentHistory && brentHistory.length > 0
-            ? {
-                title: "Petróleo Brent",
-                kind: "commodity",
-                data: brentHistory,
-                definition: INDICATOR_DEFINITIONS.petroleo,
-                updateTime: brent?.fecha,
-              }
-            : undefined
-        }
+        href={getCotizacionHref("BZ=F")}
         sparkline={
           brentHistory && brentHistory.length > 0
             ? {
@@ -223,17 +187,7 @@ export default function IndicatorsStrip({
         label="Reservas BCRA"
         value={reservas ? `US$ ${formatPoints(reservas.valor)} M` : ""}
         dateLabel={reservas ? `Datos al ${formatDateOnly(reservas.fecha)}` : undefined}
-        infoModal={
-          reservasHistory.length > 0
-            ? {
-                title: "Reservas BCRA",
-                kind: "commodity",
-                data: reservasHistory,
-                definition: INDICATOR_DEFINITIONS.reservas,
-                updateTime: reservas?.fecha,
-              }
-            : undefined
-        }
+        href={getCotizacionHref("reservas")}
         sparkline={
           reservasHistory.length > 0
             ? {
@@ -256,17 +210,7 @@ export default function IndicatorsStrip({
         iconColor="rgb(249, 115, 22)"
         label="Gas Natural"
         value={gas ? formatUSD(gas.price) : ""}
-        infoModal={
-          gasHistory && gasHistory.length > 0
-            ? {
-                title: "Gas Natural",
-                kind: "commodity",
-                data: gasHistory,
-                definition: INDICATOR_DEFINITIONS.gas,
-                updateTime: gas?.fecha,
-              }
-            : undefined
-        }
+        href={getCotizacionHref("NG=F")}
         sparkline={
           gasHistory && gasHistory.length > 0
             ? {

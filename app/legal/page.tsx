@@ -16,6 +16,7 @@ import { Navbar, Footer, SectionHeader } from "@/app/components/layout";
    ───────────────────────────────────────────────────────────────────────────── */
 export const metadata: Metadata = {
   title: "Aviso Legal — ArgyMetrics",
+  alternates: { canonical: "/legal" },
   description:
     "Política de privacidad, descargo de responsabilidad, fuentes de datos y transparencia de ArgyMetrics.",
 };

@@ -1,6 +1,8 @@
 import type { DollarRate, RiesgoPais, CryptoRate, StockData, MarketIndex, CommodityQuote } from "@/lib/types";
 import { formatARS, formatPoints, formatUSD } from "@/lib/formatters/currency";
-import { INDEX_NAMES } from "@/lib/constants";
+import { formatValueAs } from "@/lib/formatters/value";
+import { isStale } from "@/lib/utils/history";
+import { INDEX_NAMES, getStockCurrency } from "@/lib/constants";
 
 // ---------------------------------------------------------------------------
 // Ticker item labels (short Bloomberg-style names)
@@ -106,7 +108,7 @@ export default function MarketTicker({ rates, riesgoPais, commodities, cryptos, 
     internationalStocks.forEach((stock) => {
       items.push({
         label: stock.symbol.replace(/\.[A-Z]+$/, ""),
-        value: formatUSD(stock.price),
+        value: formatValueAs(stock.price, getStockCurrency(stock.symbol)),
         change: stock.variation,
       });
     });
@@ -114,7 +116,7 @@ export default function MarketTicker({ rates, riesgoPais, commodities, cryptos, 
 
   // 7. Add Market Indices
   if (indices) {
-    indices.forEach((idx) => {
+    indices.filter((idx) => !isStale(idx.updatedAt, new Date())).forEach((idx) => {
       const formattedValue =
         idx.currency === "ARS"
           ? formatARS(idx.value)

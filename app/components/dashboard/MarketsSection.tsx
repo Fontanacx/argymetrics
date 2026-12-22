@@ -20,7 +20,7 @@ export function MarketsSectionSkeleton() {
         id="acciones-internacionales"
         title="Acciones Internacionales"
         icon={Globe}
-        subtitle="NASDAQ · KRX · Precios en USD"
+        subtitle="NASDAQ en USD · KRX (Samsung) en wones"
       >
         <StockGridSkeleton />
       </SectionShell>
@@ -63,9 +63,9 @@ export default async function MarketsSection() {
         id="acciones-internacionales"
         title="Acciones Internacionales"
         icon={Globe}
-        subtitle="NASDAQ · KRX · Precios en USD"
+        subtitle="NASDAQ en USD · KRX (Samsung) en wones"
       >
-        <StockGrid stocks={internationalStocks} currency="USD" />
+        <StockGrid stocks={internationalStocks} />
       </SectionShell>
 
       <SectionShell

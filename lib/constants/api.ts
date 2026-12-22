@@ -10,7 +10,6 @@ export const REVALIDATE_INFLACION = 3600;
 export const REVALIDATE_HISTORICAL = 3600;
 export const REVALIDATE_STOCKS = 300;
 export const REVALIDATE_INDICES = 300; // 5 minutes, same as stocks
-export const REVALIDATE_INTERNATIONAL_STOCKS = 300;
 export const REVALIDATE_RESERVAS = 3600;
 export const BCRA_BASE = "https://api.bcra.gob.ar";
 

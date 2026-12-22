@@ -110,6 +110,7 @@ lib/
     api.ts          ← API base URLs and revalidation intervals
     display.ts      ← DISPLAYED_CASAS, CASA_LABELS
     bandas.ts       ← BANDAS static constants (manual update required)
+    cotizaciones.ts ← COTIZACIONES registry: one entry per detail page (/dolar/blue, /riesgo-pais...)
 
   utils/
     insights.ts     ← Public API; implementation split in insights/ (dollars, crypto, indicators, wallets, stocks, narrative)
@@ -130,6 +131,7 @@ app/
     DailyInsights.tsx
     CryptoStrip.tsx
     HistorySection.tsx
+  (cotizaciones)/[...slug]/  ← every detail page, generated from the COTIZACIONES registry
   insights/         ← /insights page route
   comparador/       ← /comparador page route (historical comparison)
   conversor/        ← /conversor page route

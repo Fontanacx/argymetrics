@@ -1,29 +1,22 @@
 import type { StockData } from "@/lib/types";
-import { formatARS, formatUSD } from "@/lib/formatters/currency";
+import { formatValueAs } from "@/lib/formatters/value";
 import { formatRelativeTime, formatDateTime } from "@/lib/formatters/date";
-import { VariationBadge } from "@/app/components/ui";
+import { DetailLink, VariationBadge } from "@/app/components/ui";
 import { SparklineChart } from "@/app/components/charts";
-import { InfoButton } from "@/app/components/modals";
-import { IndicatorDetail } from "@/app/components/modals";
-import { INDICATOR_DEFINITIONS } from "@/lib/constants/definitions";
-import { STOCK_DISPLAY_SYMBOLS, getCompanyLogoUrl } from "@/lib/constants/display";
+import { getCotizacionHref } from "@/lib/constants/cotizaciones";
+import { STOCK_DISPLAY_SYMBOLS, getCompanyLogoUrl, getStockCurrency } from "@/lib/constants/display";
+import { downsample } from "@/lib/utils/history";
 
-interface StockCardProps {
-  stock: StockData;
-  currency?: "ARS" | "USD";
-}
+/** Enough points for a 40px sparkline of the last year. */
+const SPARKLINE_POINTS = 52;
 
-export default function StockCard({ stock, currency = "ARS" }: StockCardProps) {
+export default function StockCard({ stock }: { stock: StockData }) {
   const { symbol, name, price, variation, high, low, history } = stock;
   const trendPositive = variation !== null ? variation >= 0 : true;
 
-  const formatPrice = (value: number) =>
-    currency === "USD" ? formatUSD(value) : formatARS(value);
-
-  const defaultDefinition =
-    currency === "USD"
-      ? "Precio de cierre diario de la acción en el mercado estadounidense (NASDAQ/NYSE), expresado en dólares (USD)."
-      : "Precio de cierre diario de la acción en el mercado BYMA (Bolsas y Mercados Argentinos), expresado en pesos argentinos (ARS).";
+  const currency = getStockCurrency(symbol);
+  const formatPrice = (value: number) => formatValueAs(value, currency);
+  const href = getCotizacionHref(symbol);
 
   const displaySymbol = STOCK_DISPLAY_SYMBOLS[symbol] ?? symbol.replace(/\.[A-Z]+$/, "");
   const logoUrl = getCompanyLogoUrl(symbol);
@@ -54,21 +47,8 @@ export default function StockCard({ stock, currency = "ARS" }: StockCardProps) {
               />
             )}
             <h3 className="text-sm font-bold tracking-tight uppercase leading-tight" style={{ color: "var(--text-primary)" }}>
-              {displaySymbol}
+              {href ? <DetailLink href={href}>{displaySymbol}</DetailLink> : displaySymbol}
             </h3>
-            {history && history.length > 0 && (
-              <div className="shrink-0 flex items-center ml-0.5">
-                <InfoButton title={symbol}>
-                  <IndicatorDetail
-                    kind="stock"
-                    data={history}
-                    label={symbol}
-                    definition={INDICATOR_DEFINITIONS[symbol.toLowerCase()] || defaultDefinition}
-                    updateTime={stock.updatedAt}
-                  />
-                </InfoButton>
-              </div>
-            )}
           </div>
           <span className="metric-card-subtitle text-xs font-medium truncate w-full" style={{ color: "var(--text-muted)" }} title={name}>
             {name}
@@ -80,7 +60,13 @@ export default function StockCard({ stock, currency = "ARS" }: StockCardProps) {
       </div>
 
       <div className="metric-card-sparkline mt-1 mb-2">
-        <SparklineChart data={history} positive={trendPositive} strokeColor="var(--color-accent)" dataKey="valor" formatType="dollar" />
+        <SparklineChart
+          data={downsample(history, SPARKLINE_POINTS)}
+          positive={trendPositive}
+          strokeColor="var(--color-accent)"
+          dataKey="valor"
+          formatType={currency === "ars" ? "dollar" : currency === "usd" ? "crypto" : "index"}
+        />
       </div>
 
       <div className="flex flex-col gap-1 mt-auto pt-2 border-t" style={{ borderColor: "var(--border-subtle)" }}>

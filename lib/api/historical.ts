@@ -296,7 +296,7 @@ function computeVariation(history: DollarHistoryEntry[]): number | null {
  * @param history - Historical entries sorted ascending by date.
  * @returns Percentage change (e.g. -0.7 means -0.7%), or null if unavailable.
  */
-function computeVariationWithLive(
+export function computeVariationWithLive(
   rate: DollarRate,
   history: DollarHistoryEntry[]
 ): number | null {

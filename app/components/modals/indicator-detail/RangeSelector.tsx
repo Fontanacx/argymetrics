@@ -12,7 +12,7 @@ export function RangeSelector({
   return (
     <div className="flex items-center justify-between">
       <p className="text-xs font-medium" style={{ color: "var(--text-muted)" }}>
-        Historico
+        Histórico
       </p>
       {ranges.length > 1 && (
         <div
@@ -22,6 +22,8 @@ export function RangeSelector({
           {ranges.map((opt) => (
             <button
               key={opt.value}
+              type="button"
+              aria-pressed={value === opt.value}
               onClick={() => onChange(opt.value)}
               className="rounded-md px-3 py-1 text-xs font-medium transition-colors"
               style={{

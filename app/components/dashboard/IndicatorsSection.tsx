@@ -1,18 +1,16 @@
 import { Activity } from "lucide-react";
-import { fetchAllDollars, fetchDollar } from "@/lib/api/dollars";
+import { fetchDollar } from "@/lib/api/dollars";
 import {
   fetchRiesgoPais,
   fetchInflacion,
   fetchInflacionHistory,
   fetchBandas,
-  fetchBandasHistory,
   fetchReservas,
   fetchReservasHistory,
 } from "@/lib/api/indicators";
 import { fetchRiesgoPaisHistory } from "@/lib/api/historical";
 import { fetchCommodities, fetchCommodityHistory } from "@/lib/api/commodities";
-import { getLatestUpdateTimestamp } from "@/lib/utils/rates";
-import type { RiesgoPais, RiesgoPaisHistoryEntry } from "@/lib/types";
+import { withLatest } from "@/lib/utils/history";
 import {
   BandasIndicator,
   IndicatorsStrip,
@@ -36,36 +34,12 @@ export function IndicatorsSectionSkeleton() {
 }
 
 /**
- * Sincroniza el valor más reciente con el historial de ArgentinaDatos,
- * para que el último punto del gráfico coincida siempre con la tarjeta.
- */
-function syncRiesgoHistory(
-  riesgoPais: RiesgoPais | null,
-  history: RiesgoPaisHistoryEntry[]
-): RiesgoPaisHistoryEntry[] {
-  if (!riesgoPais) return history;
-
-  const synced = [...history];
-  const today = riesgoPais.fecha.split("T")[0];
-  const lastEntry = synced[synced.length - 1];
-
-  if (lastEntry?.fecha === today) {
-    synced[synced.length - 1] = { fecha: today, valor: riesgoPais.valor };
-  } else {
-    synced.push({ fecha: today, valor: riesgoPais.valor });
-  }
-
-  return synced;
-}
-
-/**
  * "Indicadores" section: Riesgo País, Inflación, Commodities, Reservas BCRA
  * and the BCRA crawling-band indicator. Self-fetches so it streams
  * independently of the rest of the dashboard.
  *
  * The band applies to the wholesale rate (Com. A 3500), so the mayorista quote
- * is what gets positioned inside it. `fetchAllDollars` is normally a data-cache
- * hit from TickerSection's identical request and feeds the update timestamp.
+ * is what gets positioned inside it.
  */
 export default async function IndicatorsSection() {
   const [
@@ -78,10 +52,8 @@ export default async function IndicatorsSection() {
     brentHistory,
     gasHistory,
     bandas,
-    bandasHistory,
     reservas,
     reservasHistory,
-    allRates,
     mayorista,
   ] = await Promise.all([
     fetchRiesgoPais(),
@@ -93,15 +65,12 @@ export default async function IndicatorsSection() {
     fetchCommodityHistory("BZ=F"), // Petróleo
     fetchCommodityHistory("NG=F"), // Gas
     fetchBandas(),
-    fetchBandasHistory(),
     fetchReservas(),
     fetchReservasHistory(),
-    fetchAllDollars(),
     fetchDollar("mayorista"),
   ]);
 
   const cotizacionActual = mayorista && mayorista.venta > 0 ? mayorista.venta : undefined;
-  const latestUpdate = getLatestUpdateTimestamp(allRates);
 
   return (
     <SectionShell id="indicadores" title="Indicadores" icon={Activity}>
@@ -110,7 +79,7 @@ export default async function IndicatorsSection() {
           <IndicatorsStrip
             riesgoPais={riesgoPais}
             inflacion={inflacion}
-            riesgoHistory={syncRiesgoHistory(riesgoPais, riesgoHistory)}
+            riesgoHistory={withLatest(riesgoHistory, riesgoPais)}
             inflacionHistory={inflacionHistory}
             commodities={commodities}
             goldHistory={goldHistory}
@@ -124,8 +93,6 @@ export default async function IndicatorsSection() {
           <BandasIndicator
             bandas={bandas}
             cotizacionActual={cotizacionActual}
-            history={bandasHistory}
-            updateTime={latestUpdate ?? undefined}
           />
         </div>
       </div>

@@ -1,8 +1,6 @@
 import { TrendingUp, TrendingDown, Coins } from "lucide-react";
 import type { CryptoRate, CryptoHistoryEntry } from "@/lib/types";
-import { INDICATOR_DEFINITIONS } from "@/lib/constants/definitions";
-import { InfoButton } from "@/app/components/modals";
-import { IndicatorDetail } from "@/app/components/modals";
+import { DetailLink } from "@/app/components/ui";
 import { SparklineChart } from "@/app/components/charts";
 
 interface CryptoStripProps {
@@ -39,19 +37,8 @@ export default function CryptoStrip({ cryptos, btcHistory, ethHistory }: CryptoS
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1">
             <p className="text-xs font-medium uppercase" style={{ color: "var(--text-muted)" }}>
-              Bitcoin (BTC)
+              <DetailLink href="/cripto/bitcoin">Bitcoin (BTC)</DetailLink>
             </p>
-            {btcHistory && btcHistory.length > 0 && (
-              <InfoButton title="Bitcoin (BTC)">
-                <IndicatorDetail
-                  kind="crypto"
-                  data={btcHistory}
-                  label="Bitcoin"
-                  definition={INDICATOR_DEFINITIONS.btc}
-                  updateTime={cryptos?.btc?.fecha}
-                />
-              </InfoButton>
-            )}
           </div>
           {cryptos?.btc ? (
             <>
@@ -121,19 +108,8 @@ export default function CryptoStrip({ cryptos, btcHistory, ethHistory }: CryptoS
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1">
             <p className="text-xs font-medium uppercase" style={{ color: "var(--text-muted)" }}>
-              Ethereum (ETH)
+              <DetailLink href="/cripto/ethereum">Ethereum (ETH)</DetailLink>
             </p>
-            {ethHistory && ethHistory.length > 0 && (
-              <InfoButton title="Ethereum (ETH)">
-                <IndicatorDetail
-                  kind="crypto"
-                  data={ethHistory}
-                  label="Ethereum"
-                  definition={INDICATOR_DEFINITIONS.eth}
-                  updateTime={cryptos?.eth?.fecha}
-                />
-              </InfoButton>
-            )}
           </div>
           {cryptos?.eth ? (
             <>

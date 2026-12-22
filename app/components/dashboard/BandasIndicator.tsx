@@ -1,25 +1,21 @@
 import { ArrowDownUp, Clock } from "lucide-react";
-import type { BandaCambiaria, BandaHistoryEntry } from "@/lib/types";
+import type { BandaCambiaria } from "@/lib/types";
 import { formatARS } from "@/lib/formatters/currency";
 import { formatDateOnly } from "@/lib/formatters/date";
-import { INDICATOR_DEFINITIONS } from "@/lib/constants/definitions";
 import { BANDAS } from "@/lib/constants/bandas";
-import { InfoButton } from "@/app/components/modals";
-import { IndicatorDetail } from "@/app/components/modals";
+import { DetailLink } from "@/app/components/ui";
 
 interface BandasIndicatorProps {
   bandas: BandaCambiaria;
   /** Current wholesale (mayorista) rate, used to show position within bands */
   cotizacionActual?: number;
-  history?: BandaHistoryEntry[];
-  updateTime?: string;
 }
 
 /**
  * Displays the BCRA crawling-band floor and ceiling with an optional
  * visual marker showing where the current exchange rate sits.
  */
-export default function BandasIndicator({ bandas, cotizacionActual, history, updateTime }: BandasIndicatorProps) {
+export default function BandasIndicator({ bandas, cotizacionActual }: BandasIndicatorProps) {
   const { piso, techo, fecha, fuente } = bandas;
   const range = techo - piso;
 
@@ -48,20 +44,8 @@ export default function BandasIndicator({ bandas, cotizacionActual, history, upd
         </div>
         <div className="flex items-center gap-1.5">
           <h3 className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
-            Bandas Cambiarias
+            <DetailLink href="/bandas-cambiarias">Bandas Cambiarias</DetailLink>
           </h3>
-          {history && history.length > 0 && (
-            <InfoButton title="Bandas Cambiarias">
-              <IndicatorDetail
-                kind="bandas"
-                data={history}
-                label="Bandas Cambiarias"
-                definition={INDICATOR_DEFINITIONS.bandas}
-                cotizacionActual={cotizacionActual}
-                updateTime={updateTime}
-              />
-            </InfoButton>
-          )}
         </div>
       </div>
 

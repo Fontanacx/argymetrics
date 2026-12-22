@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { SparklineChart } from "@/app/components/charts";
+import { DetailLink } from "@/app/components/ui";
 import { InfoButton } from "@/app/components/modals";
 import { IndicatorDetail } from "@/app/components/modals";
 
@@ -30,10 +31,11 @@ interface IndicatorCardProps {
   dateLabel?: string;
   /** Optional sparkline config */
   sparkline?: SparklineProps;
-  /** Optional info modal trigger (InfoButton + IndicatorDetail) */
+  /** Detail page; the label becomes a link */
+  href?: string;
+  /** Info modal for monthly series without a detail page */
   infoModal?: {
     title: string;
-    kind: "riesgo" | "inflacion" | "commodity" | "macro";
     data: { fecha: string; valor: number }[];
     definition: string;
     updateTime?: string;
@@ -63,6 +65,7 @@ export default function IndicatorCard({
   value,
   dateLabel,
   sparkline,
+  href,
   infoModal,
   children,
   fallback = "Sin datos disponibles",
@@ -87,29 +90,18 @@ export default function IndicatorCard({
         {/* Label row with optional info button */}
         <div className="flex items-center gap-1">
           <p className="text-xs font-medium" style={{ color: "var(--text-muted)" }}>
-            {label}
+            {href ? <DetailLink href={href}>{label}</DetailLink> : label}
           </p>
           {infoModal && (
             <InfoButton title={infoModal.title}>
-              {infoModal.kind === "macro" ? (
-                <IndicatorDetail
-                  kind="macro"
-                  data={infoModal.data}
-                  label={infoModal.title}
-                  definition={infoModal.definition}
-                  updateTime={infoModal.updateTime}
-                  format={infoModal.format ?? "percent"}
-                />
-              ) : (
-                <IndicatorDetail
-                  kind={infoModal.kind}
-                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                  data={infoModal.data as any}
-                  label={infoModal.title}
-                  definition={infoModal.definition}
-                  updateTime={infoModal.updateTime}
-                />
-              )}
+              <IndicatorDetail
+                kind="macro"
+                data={infoModal.data}
+                label={infoModal.title}
+                definition={infoModal.definition}
+                updateTime={infoModal.updateTime}
+                format={infoModal.format ?? "percent"}
+              />
             </InfoButton>
           )}
         </div>

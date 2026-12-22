@@ -135,7 +135,6 @@ export default async function MacroSection() {
             salario
               ? {
                   title: "Salario Real",
-                  kind: "macro",
                   format: "percent",
                   data: salarioHistory,
                   definition: INDICATOR_DEFINITIONS.salarioReal,
@@ -179,7 +178,6 @@ export default async function MacroSection() {
             actividad
               ? {
                   title: "Actividad Económica (EMAE)",
-                  kind: "macro",
                   format: "percent",
                   data: actividadHistory,
                   definition: INDICATOR_DEFINITIONS.actividad,
@@ -218,7 +216,6 @@ export default async function MacroSection() {
             canasta
               ? {
                   title: "Canasta Básica Total",
-                  kind: "macro",
                   format: "ars",
                   data: canastaHistorySeries,
                   definition: INDICATOR_DEFINITIONS.canasta,
@@ -266,7 +263,6 @@ export default async function MacroSection() {
             pobreza
               ? {
                   title: "Pobreza e Indigencia",
-                  kind: "macro",
                   format: "percent",
                   data: pobrezaHistory,
                   definition: INDICATOR_DEFINITIONS.pobreza,

@@ -11,30 +11,30 @@ import {
 } from "recharts";
 import type { ValueType } from "recharts/types/component/DefaultTooltipContent";
 import { formatARS } from "@/lib/formatters/currency";
-import { getYAxisLabel } from "./helpers";
-import type { ChartPoint, IndicatorKind, MacroFormat } from "./types";
+import type { ChartPoint } from "./types";
 
 interface IndicatorChartProps {
-  kind: IndicatorKind;
+  /** `step` suits monthly data; `bandas` draws the BCRA floor and ceiling. */
+  variant: "area" | "step" | "bandas";
   label: string;
-  macroFormat?: MacroFormat;
   chartData: ChartPoint[];
   strokeColor: string;
   formatLabel: (v: string) => string;
   formatValue: (v: number) => string;
-  previousClose: number | null;
+  formatAxis: (v: number) => string;
+  previousClose?: number | null;
 }
 
 /** Area chart (or bands chart for FX bands) with tooltip and previous-close line. */
 export function IndicatorChart({
-  kind,
+  variant,
   label,
-  macroFormat,
   chartData,
   strokeColor,
   formatLabel,
   formatValue,
-  previousClose,
+  formatAxis,
+  previousClose = null,
 }: IndicatorChartProps) {
   if (chartData.length < 2) {
     return (
@@ -76,8 +76,8 @@ export function IndicatorChart({
               tick={{ fontSize: 10, fill: "var(--text-muted)" }}
               axisLine={false}
               tickLine={false}
-              width={55}
-              tickFormatter={(v: number) => getYAxisLabel(kind, v, macroFormat)}
+              width={68}
+              tickFormatter={formatAxis}
             />
             <Tooltip
               contentStyle={{
@@ -89,7 +89,7 @@ export function IndicatorChart({
               }}
               labelFormatter={(v) => formatLabel(v as string)}
               formatter={(value: ValueType | undefined, name: string | number | undefined) => {
-                if (kind === "bandas") {
+                if (variant === "bandas") {
                   if (name === "range") return []; // Hide range area from tooltip
                   const labelName = name === "techo" ? "Techo" : name === "piso" ? "Piso" : "Oficial";
                   return [formatARS(Number(value ?? 0)), labelName];
@@ -97,7 +97,7 @@ export function IndicatorChart({
                 return [formatValue(Number(value ?? 0)), label];
               }}
             />
-            {kind === "bandas" ? (
+            {variant === "bandas" ? (
               <>
                 <Area dataKey="range" stroke="none" fill="var(--color-accent)" fillOpacity={0.15} isAnimationActive={false} />
                 <Line type="monotone" dataKey="techo" stroke="var(--color-accent)" strokeWidth={1.5} dot={false} isAnimationActive={false} />
@@ -107,7 +107,7 @@ export function IndicatorChart({
             ) : (
               <>
                 <Area
-                  type={kind === "inflacion" ? "stepAfter" : "monotone"}
+                  type={variant === "step" ? "stepAfter" : "monotone"}
                   dataKey="value"
                   stroke={strokeColor}
                   strokeWidth={2}
@@ -115,7 +115,7 @@ export function IndicatorChart({
                   dot={false}
                   isAnimationActive={false}
                 />
-                {(kind === "dollar" || kind === "stock" || kind === "index") && previousClose !== null && (
+                {previousClose !== null && (
                   <ReferenceLine
                     y={previousClose}
                     stroke="var(--text-muted)"

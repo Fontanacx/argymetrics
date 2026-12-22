@@ -58,8 +58,8 @@ export function MetricCards({
   })();
 
   const items: MetricTileItem[] = [
-    { label: "Maximo", value: formatValue(metrics.high) },
-    { label: "Minimo", value: formatValue(metrics.low) },
+    { label: "Máximo", value: formatValue(metrics.high) },
+    { label: "Mínimo", value: formatValue(metrics.low) },
     { label: "Promedio", value: formatValue(metrics.average) },
     kind === "macro"
       ? {
@@ -69,7 +69,7 @@ export function MetricCards({
           color: "var(--color-accent)",
         }
       : {
-          label: "Variacion",
+          label: "Variación",
           value: formatPercent(metrics.changePercent),
           color: changeColor,
         },
@@ -99,7 +99,7 @@ export function BandasMetricCards({
     { label: "Piso", value: formatARS(current.piso) },
     { label: "Techo", value: formatARS(current.techo) },
     { label: "Ancho Banda", value: formatPercent(spreadPct) },
-    { label: "Posicion", value: posPct !== null ? `${posPct.toFixed(1)}%` : "--", color: "var(--color-accent)" },
+    { label: "Posición", value: posPct !== null ? `${posPct.toFixed(1)}%` : "--", color: "var(--color-accent)" },
   ];
 
   return <MetricTileGrid items={items} />;

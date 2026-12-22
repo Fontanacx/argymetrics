@@ -7,9 +7,9 @@ export const DISPLAYED_CASAS: DollarCasa[] = [
 ];
 
 export const CASA_LABELS: Record<DollarCasa, string> = {
-  oficial: "Dolar Oficial", blue: "Dolar Blue", bolsa: "Dolar MEP",
-  contadoconliqui: "Dolar CCL", cripto: "Dolar Cripto / USDT",
-  mayorista: "Dolar Mayorista", tarjeta: "Dólar Tarjeta",
+  oficial: "Dólar Oficial", blue: "Dólar Blue", bolsa: "Dólar MEP",
+  contadoconliqui: "Dólar CCL", cripto: "Dólar Cripto / USDT",
+  mayorista: "Dólar Mayorista", tarjeta: "Dólar Tarjeta",
   euro: "Euro Oficial", euroblue: "Euro Blue", eurotarjeta: "Euro Tarjeta",
   astropay: "AstroPay", cocos: "Cocos Crypto", lemoncash: "Lemon Cash",
   belo: "Belo", buenbit: "Buenbit", ripio: "Ripio", fiwind: "Fiwind",
@@ -58,6 +58,12 @@ export const INTERNATIONAL_STOCK_NAMES: Record<string, string> = {
 export const STOCK_DISPLAY_SYMBOLS: Record<string, string> = {
   "005930.KS": "SAMSUNG",
 };
+
+/** Quote currency of a stock: BYMA in ARS, KRX in KRW, the rest in USD. */
+export function getStockCurrency(symbol: string): "ars" | "usd" | "krw" {
+  if (symbol.endsWith(".BA")) return "ars";
+  return symbol.endsWith(".KS") ? "krw" : "usd";
+}
 
 export function getCompanyLogoUrl(symbol: string): string {
   return COMPANY_LOGO_SOURCES[symbol] ?? "";

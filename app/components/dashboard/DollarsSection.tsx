@@ -3,25 +3,8 @@ import { fetchDollarsWithHistory, fetchFullDollarHistory } from "@/lib/api/histo
 import { fetchWalletDollars } from "@/lib/api/wallets";
 import { formatTime } from "@/lib/formatters/date";
 import { getLatestUpdateTimestamp } from "@/lib/utils/rates";
-import type { DollarHistoryEntry } from "@/lib/types";
 import { DollarGrid, SectionShell } from "@/app/components/dashboard";
 import { DollarGridSkeleton } from "@/app/components/ui";
-
-/** Casas whose full history is passed to DollarGrid info modals. */
-const FULL_HISTORY_CASAS = [
-  "blue",
-  "oficial",
-  "mayorista",
-  "bolsa",
-  "contadoconliqui",
-  "euro",
-  "euroblue",
-  "eurotarjeta",
-  "cripto",
-  "real",
-  "realblue",
-  "realtarjeta",
-] as const;
 
 const WALLET_HISTORY_KEYS = [
   "astropay",
@@ -51,15 +34,11 @@ export function DollarsSectionSkeleton() {
  * of the rest of the dashboard.
  */
 export default async function DollarsSection() {
-  const [dollars, walletDollars, ...fullHistories] = await Promise.all([
+  const [dollars, walletDollars, fullCriptoHistory] = await Promise.all([
     fetchDollarsWithHistory(),
     fetchWalletDollars(),
-    ...FULL_HISTORY_CASAS.map((casa) => fetchFullDollarHistory(casa)),
+    fetchFullDollarHistory("cripto"),
   ]);
-
-  const histories: Record<string, DollarHistoryEntry[]> = Object.fromEntries(
-    FULL_HISTORY_CASAS.map((casa, i) => [casa, fullHistories[i]])
-  );
 
   const latestUpdate = getLatestUpdateTimestamp(dollars.map((d) => d.rate));
   const updateTime = latestUpdate ? formatTime(latestUpdate) : null;
@@ -69,7 +48,6 @@ export default async function DollarsSection() {
   const criptoDollar = dollars.find((d) => d.rate.casa === "cripto");
   const criptoHistory = criptoDollar?.history ?? [];
   const criptoVariacion = criptoDollar?.variacion ?? null;
-  const fullCriptoHistory = histories["cripto"] ?? [];
 
   const enrichedWalletDollars = walletDollars.map((w) => ({
     ...w,
@@ -92,7 +70,7 @@ export default async function DollarsSection() {
           )
         }
       >
-        <DollarGrid dollars={dollars} histories={histories} />
+        <DollarGrid dollars={dollars} />
       </SectionShell>
 
       {enrichedWalletDollars.length > 0 && (

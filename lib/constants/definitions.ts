@@ -7,37 +7,41 @@ export const INDICATOR_DEFINITIONS: Record<string, string> = {
     "El Dólar Mayorista es el tipo de cambio operado en el mercado interbancario para transacciones de gran volumen entre el BCRA, bancos y grandes empresas exportadoras e importadoras. Es la cotización oficial más cercana al precio de mercado dentro del sistema regulado y sirve de referencia para calcular el tipo de cambio real multilateral (TCRM). No está disponible para el público general ni para operaciones minoristas.",
 
   blue:
-    "El dolar blue es la cotizacion informal del dolar estadounidense en Argentina. " +
+    "El dólar blue es la cotización informal del dólar estadounidense en Argentina. " +
     "Opera fuera del mercado regulado y refleja la oferta y demanda real sin restricciones cambiarias. " +
     "Es ampliamente utilizado como referencia por comercios y ahorristas.",
 
   oficial:
-    "El dolar oficial es la cotizacion regulada por el Banco Central (BCRA). " +
-    "Es el tipo de cambio utilizado para operaciones formales, comercio exterior y liquidacion de exportaciones. " +
-    "Sujeto a controles cambiarios y bandas de flotacion.",
+    "El dólar oficial es la cotización regulada por el Banco Central (BCRA). " +
+    "Es el tipo de cambio utilizado para operaciones formales, comercio exterior y liquidación de exportaciones. " +
+    "Sujeto a controles cambiarios y bandas de flotación.",
 
   bolsa:
-    "El dolar MEP (Mercado Electronico de Pagos) es un tipo de cambio que se obtiene comprando " +
-    "bonos en pesos y vendiendolos en dolares dentro del mercado bursatil argentino. " +
-    "Es una operacion legal y regulada por la CNV.",
+    "El dólar MEP (Mercado Electrónico de Pagos) es un tipo de cambio que se obtiene comprando " +
+    "bonos en pesos y vendiéndolos en dólares dentro del mercado bursátil argentino. " +
+    "Es una operación legal y regulada por la CNV.",
 
   contadoconliqui:
-    "El dolar CCL (Contado con Liquidacion) funciona de forma similar al MEP, pero la " +
-    "liquidacion se realiza en una cuenta en el exterior. Permite transferir divisas fuera del pais " +
-    "de forma legal a traves del mercado de capitales.",
+    "El dólar CCL (Contado con Liquidación) funciona de forma similar al MEP, pero la " +
+    "liquidación se realiza en una cuenta en el exterior. Permite transferir divisas fuera del país " +
+    "de forma legal a través del mercado de capitales.",
 
   cripto:
-    "El dolar cripto refleja el valor del dolar implicito en el precio de stablecoins como USDT " +
+    "El dólar cripto refleja el valor del dólar implícito en el precio de stablecoins como USDT " +
     "(Tether) en exchanges argentinos. Opera 24/7 sin restricciones y se ha convertido en una " +
-    "alternativa popular para el ahorro en dolares.",
+    "alternativa popular para el ahorro en dólares.",
+
+  tarjeta:
+    "El Dólar Tarjeta es el tipo de cambio que se aplica a los consumos en moneda extranjera con tarjetas de crédito o débito argentinas. " +
+    "Resulta de sumarle al dólar oficial la percepción a cuenta del Impuesto a las Ganancias o Bienes Personales.",
 
   riesgoPais:
-    "El riesgo pais (EMBI+ Argentina) mide la diferencia entre la tasa de interes que paga Argentina " +
-    "por su deuda y la tasa de los bonos del Tesoro de EE.UU. Un valor alto indica mayor percepcion " +
-    "de riesgo crediticio y encarece el financiamiento del pais.",
+    "El riesgo país (EMBI+ Argentina) mide la diferencia entre la tasa de interés que paga Argentina " +
+    "por su deuda y la tasa de los bonos del Tesoro de EE.UU. Un valor alto indica mayor percepción " +
+    "de riesgo crediticio y encarece el financiamiento del país.",
 
   inflacion:
-    "La inflacion mensual es la variacion porcentual del Indice de Precios al Consumidor (IPC) " +
+    "La inflación mensual es la variación porcentual del Índice de Precios al Consumidor (IPC) " +
     "publicado por el INDEC. Mide el aumento general de precios de bienes y servicios en Argentina. " +
     "Los datos se publican con aproximadamente 6 semanas de retraso.",
 
@@ -56,7 +60,7 @@ export const INDICATOR_DEFINITIONS: Record<string, string> = {
     "Este mecanismo busca dar previsibilidad al mercado cambiario reduciendo la volatilidad.",
 
   btc:
-    "Bitcoin (BTC) es la primera y mas importante criptomoneda del mundo, descentralizada y con un suministro limitado a 21 millones de monedas. " +
+    "Bitcoin (BTC) es la primera y más importante criptomoneda del mundo, descentralizada y con un suministro limitado a 21 millones de monedas. " +
     "Funciona como una reserva de valor digital ('oro digital') y es el principal indicador del mercado cripto global.",
 
   eth:

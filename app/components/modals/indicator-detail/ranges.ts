@@ -8,33 +8,18 @@ const DOLLAR_RANGES: RangeOption[] = [
   { value: "1y", label: "1A", days: 365 },
 ];
 
-const INFLACION_RANGES: RangeOption[] = [
+const MACRO_RANGES: RangeOption[] = [
   { value: "12m", label: "12M", days: 12 },
   { value: "24m", label: "24M", days: 24 },
   { value: "all", label: "Todo", days: 9999 },
 ];
 
-const BANDAS_RANGES: RangeOption[] = [
-  { value: "3m", label: "3M", days: 90 },
-  { value: "6m", label: "6M", days: 180 },
-];
-
-const STOCK_RANGES: RangeOption[] = [
-  { value: "1m", label: "1M", days: 30 },
-  { value: "3m", label: "3M", days: 90 },
-  { value: "6m", label: "6M", days: 180 },
-  { value: "1y", label: "1A", days: 365 },
-];
-
-/** Range presets for each indicator kind (inflation/macro use monthly data). */
+/** Range presets for each indicator kind (macro uses monthly data). */
 export function getRanges(kind: IndicatorKind): RangeOption[] {
-  if (kind === "inflacion" || kind === "macro") return INFLACION_RANGES;
-  if (kind === "bandas") return BANDAS_RANGES;
-  if (kind === "stock" || kind === "index") return STOCK_RANGES;
-  return DOLLAR_RANGES;
+  return kind === "macro" ? MACRO_RANGES : DOLLAR_RANGES;
 }
 
-/** Dollar charts default to the first tab; all others to the second option. */
+/** Dollar charts default to the first tab; macro ones to the second. */
 export function getDefaultRange(kind: IndicatorKind, ranges: RangeOption[]): string {
   return kind === "dollar" ? ranges[0].value : (ranges[1]?.value ?? ranges[0].value);
 }

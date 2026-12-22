@@ -3,7 +3,7 @@ import { DollarCard } from "@/app/components/dashboard";
 
 interface DollarGridProps {
   dollars: DollarWithHistory[];
-  /** Full histories keyed by casa for info modals */
+  /** Full histories keyed by casa, for the cards that open an info modal */
   histories?: Record<string, DollarHistoryEntry[]>;
 }
 
@@ -27,13 +27,6 @@ export default function DollarGrid({ dollars, histories }: DollarGridProps) {
     );
   }
 
-  // Compute spread data for the Blue card
-  const blueRate = dollars.find((d) => d.rate.casa === "blue");
-  const oficialRate = dollars.find((d) => d.rate.casa === "oficial");
-  const spread = blueRate && oficialRate
-    ? { blueVenta: blueRate.rate.venta, oficialVenta: oficialRate.rate.venta }
-    : undefined;
-
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {dollars.map((dollar) => (
@@ -41,7 +34,6 @@ export default function DollarGrid({ dollars, histories }: DollarGridProps) {
           key={dollar.rate.casa}
           dollar={dollar}
           fullHistory={histories?.[dollar.rate.casa]}
-          spread={dollar.rate.casa === "blue" ? spread : undefined}
         />
       ))}
     </div>

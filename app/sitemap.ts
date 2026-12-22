@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { COTIZACIONES } from "@/lib/constants/cotizaciones";
 
 /**
  * Sitemap for ArgyMetrics.
@@ -33,6 +34,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "daily",
       priority: 0.9,
     },
+    ...COTIZACIONES.map(({ path, kind }) => ({
+      url: `${baseUrl}/${path}`,
+      lastModified: new Date(),
+      changeFrequency: "daily" as const,
+      priority: kind === "dollar" || kind === "riesgo" || kind === "inflacion" ? 0.9 : 0.7,
+    })),
     {
       url: `${baseUrl}/legal`,
       lastModified: new Date(),

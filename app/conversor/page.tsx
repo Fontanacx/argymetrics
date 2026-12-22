@@ -10,6 +10,7 @@ import { ArrowLeftRight } from "lucide-react";
 
 export const metadata = {
   title: "Conversor de Monedas — ArgyMetrics",
+  alternates: { canonical: "/conversor" },
   description: "Calculadora de divisas con las cotizaciones en tiempo real del dólar blue, oficial, MEP, CCL y Cripto.",
 };
 

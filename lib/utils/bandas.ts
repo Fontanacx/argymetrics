@@ -40,7 +40,12 @@ export function computeBandasAt(dateISO: string): { piso: number; techo: number 
  * Se usa como fecha objetivo por defecto para proyectar las bandas "a hoy".
  */
 export function todayBuenosAiresISO(): string {
+  return toBuenosAiresISO(new Date());
+}
+
+/** Día calendario de un instante en horario de Buenos Aires (`YYYY-MM-DD`). */
+export function toBuenosAiresISO(date: Date): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Argentina/Buenos_Aires",
-  }).format(new Date());
+  }).format(date);
 }

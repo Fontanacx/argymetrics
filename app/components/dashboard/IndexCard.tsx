@@ -1,11 +1,10 @@
 import type { MarketIndex } from "@/lib/types";
 import { formatARS } from "@/lib/formatters/currency";
-import { formatRelativeTime, formatDateTime } from "@/lib/formatters/date";
-import { VariationBadge } from "@/app/components/ui";
+import { formatRelativeTime, formatDateOnly, formatDateTime } from "@/lib/formatters/date";
+import { DetailLink, VariationBadge } from "@/app/components/ui";
 import { SparklineChart } from "@/app/components/charts";
-import { InfoButton } from "@/app/components/modals";
-import { IndicatorDetail } from "@/app/components/modals";
-import { INDICATOR_DEFINITIONS } from "@/lib/constants/definitions";
+import { getCotizacionHref } from "@/lib/constants/cotizaciones";
+import { downsample, isStale } from "@/lib/utils/history";
 
 function formatIndexValue(index: MarketIndex): string {
   if (index.currency === "ARS") {
@@ -21,6 +20,7 @@ function formatIndexValue(index: MarketIndex): string {
 
 export default function IndexCard({ index }: { index: MarketIndex }) {
   const { symbol, name, variation, high, low, history, updatedAt } = index;
+  const href = getCotizacionHref(symbol);
   const trendPositive = variation !== null ? variation >= 0 : true;
 
   const formattedHigh =
@@ -49,31 +49,17 @@ export default function IndexCard({ index }: { index: MarketIndex }) {
               className="text-sm font-bold tracking-tight uppercase leading-tight"
               style={{ color: "var(--text-primary)" }}
             >
-              {name}
+              {href ? <DetailLink href={href}>{name}</DetailLink> : name}
             </h3>
-            {history && history.length > 0 && (
-              <div className="shrink-0 flex items-center">
-                <InfoButton title={name}>
-                  <IndicatorDetail
-                    kind="index"
-                    data={history}
-                    label={name}
-                    definition={
-                      INDICATOR_DEFINITIONS[symbol.toLowerCase()] ||
-                      "Índice bursátil internacional."
-                    }
-                    updateTime={updatedAt}
-                  />
-                </InfoButton>
-              </div>
-            )}
           </div>
           <span
             className="metric-card-subtitle text-xs font-medium truncate w-full"
             style={{ color: "var(--text-muted)" }}
             title={symbol}
           >
-            {symbol}
+            {isStale(updatedAt, new Date())
+              ? `Sin actualizar desde el ${formatDateOnly(updatedAt.slice(0, 10))}`
+              : symbol}
           </span>
         </div>
         <div className="shrink-0">
@@ -83,7 +69,7 @@ export default function IndexCard({ index }: { index: MarketIndex }) {
 
       <div className="metric-card-sparkline mt-1 mb-2">
         <SparklineChart
-          data={history}
+          data={downsample(history, 52)}
           positive={trendPositive}
           strokeColor="var(--color-accent)"
           dataKey="valor"

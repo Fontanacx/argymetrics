@@ -380,6 +380,61 @@ export interface MarketSnapshot {
   };
 }
 
+// ---------------------------------------------------------------------------
+// Detail pages (/dolar/blue, /riesgo-pais, /acciones/ggal, ...)
+// ---------------------------------------------------------------------------
+
+export type CotizacionKind =
+  | "dollar"
+  | "riesgo"
+  | "inflacion"
+  | "reservas"
+  | "bandas"
+  | "commodity"
+  | "crypto"
+  | "stock"
+  | "index";
+
+export interface Cotizacion {
+  path: string;       // URL without the leading slash, e.g. "dolar/blue"
+  kind: CotizacionKind;
+  id: string;         // source identifier: casa, Yahoo symbol or series
+  nombre: string;
+  grupo: string;      // related pages share the same group
+  definicion: string; // key in INDICATOR_DEFINITIONS
+}
+
+/** Unit used to display a value. */
+export type ValueFormat = "ars" | "usd" | "krw" | "usdMillions" | "percent" | "points" | "index";
+
+export type CotizacionData =
+  | {
+      kind: "dollar";
+      compra: number;
+      venta: number;
+      fecha: string;
+      variacion: number | null;
+      brechaOficial: number | null; // % over the official rate (parallel dollars only)
+      history: DollarHistoryEntry[];
+    }
+  | {
+      kind: "bandas";
+      piso: number;
+      techo: number;
+      fecha: string;
+      fuente: BandaCambiaria["fuente"];
+      mayorista: number | null;
+      history: BandaHistoryEntry[];
+    }
+  | {
+      kind: "value";
+      format: ValueFormat;
+      valor: number;
+      fecha: string;
+      variacion: number | null;
+      history: { fecha: string; valor: number }[];
+    };
+
 export interface SemaforoItem {
   label: string;
   status: "verde" | "amarillo" | "rojo";

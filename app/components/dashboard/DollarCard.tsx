@@ -2,35 +2,32 @@ import type { DollarWithHistory, DollarHistoryEntry } from "@/lib/types";
 import { formatARS } from "@/lib/formatters/currency";
 import { CASA_LABELS, WALLET_COLORS } from "@/lib/constants";
 import { INDICATOR_DEFINITIONS } from "@/lib/constants/definitions";
-import { VariationBadge } from "@/app/components/ui";
+import { getCotizacionHref } from "@/lib/constants/cotizaciones";
+import { DetailLink, VariationBadge } from "@/app/components/ui";
 import { SparklineChart } from "@/app/components/charts";
 import { InfoButton } from "@/app/components/modals";
 import { IndicatorDetail } from "@/app/components/modals";
 
 interface DollarCardProps {
   dollar: DollarWithHistory;
-  /** Full history (up to 365 days) for the info modal chart */
+  /** Full history for the info modal; only for casas without a detail page */
   fullHistory?: DollarHistoryEntry[];
-  /** Optional spread data for Blue modal */
-  spread?: {
-    blueVenta: number;
-    oficialVenta: number;
-  };
 }
 
 /**
  * Card displaying a single dollar type with:
- * - Name, info button, and daily variation badge
+ * - Name (linked to its detail page, or with an info modal) and daily variation
  * - Buy (compra) and sell (venta) prices
  * - Spread between buy/sell
  * - 7-day sparkline chart
  */
-export default function DollarCard({ dollar, fullHistory, spread }: DollarCardProps) {
+export default function DollarCard({ dollar, fullHistory }: DollarCardProps) {
   const { rate, history, variacion } = dollar;
   const label = CASA_LABELS[rate.casa] ?? rate.nombre;
   const brandColor = WALLET_COLORS[rate.casa];
   const trendPositive = variacion !== null ? variacion >= 0 : true;
   const definition = INDICATOR_DEFINITIONS[rate.casa] ?? "";
+  const href = getCotizacionHref(rate.casa);
 
   return (
     <article
@@ -48,16 +45,15 @@ export default function DollarCard({ dollar, fullHistory, spread }: DollarCardPr
             className="text-sm font-semibold tracking-tight"
             style={{ color: brandColor || "var(--text-primary)" }}
           >
-            {label}
+            {href ? <DetailLink href={href}>{label}</DetailLink> : label}
           </h3>
-          {(Boolean(fullHistory?.length) || Boolean(definition)) && (
+          {!href && (Boolean(fullHistory?.length) || Boolean(definition)) && (
             <InfoButton title={label}>
               <IndicatorDetail
                 kind="dollar"
                 data={fullHistory || []}
                 label={label}
                 definition={definition}
-                spread={spread}
                 currentRate={{ compra: rate.compra, venta: rate.venta }}
                 updateTime={rate.fechaActualizacion}
               />
