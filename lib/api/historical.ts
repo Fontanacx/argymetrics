@@ -408,6 +408,15 @@ export async function fetchFullDollarHistory(
   return fetchCasaHistory(casa, FULL_HISTORY_ENTRIES, "fetchFullDollarHistory", until);
 }
 
+/** Every daily entry of a casa since `since` (`YYYY-MM-DD`), ascending. */
+export async function fetchDollarHistorySince(
+  casa: DollarCasa,
+  since: string
+): Promise<DollarHistoryEntry[]> {
+  const history = await fetchArgentinaDatosHistory(casa, "fetchDollarHistorySince");
+  return history.filter((entry) => entry.fecha >= since);
+}
+
 /**
  * Fetches the full riesgo pais history from ArgentinaDatos, sliced to
  * the last 365 entries up to `until` (today by default).

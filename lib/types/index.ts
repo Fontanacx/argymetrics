@@ -519,6 +519,15 @@ export interface WalletQuote {
   fechaActualizacion: string;
 }
 
+/** Monthly series used to move pesos between dates. */
+export interface PurchasingSeries {
+  key: "ipc" | "blue" | "oficial" | "mep";
+  label: string;
+  monthly: Record<string, number>; // "YYYY-MM" → price index or average rate
+  latest: number;                  // most recent value, used for "today"
+  latestDate: string;
+}
+
 // ---------------------------------------------------------------------------
 // BRL wallet quotes (Mercado Pago, Belo, Lemon, etc.)
 // ---------------------------------------------------------------------------

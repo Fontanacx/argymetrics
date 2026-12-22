@@ -10,16 +10,17 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { Navbar, Footer, SectionHeader } from "@/app/components/layout";
+import { buildPageMetadata } from "@/lib/utils/metadata";
 
 /* ─────────────────────────────────────────────────────────────────────────────
    SEO Metadata
    ───────────────────────────────────────────────────────────────────────────── */
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Aviso Legal — ArgyMetrics",
-  alternates: { canonical: "/legal" },
   description:
     "Política de privacidad, descargo de responsabilidad, fuentes de datos y transparencia de ArgyMetrics.",
-};
+  path: "/legal",
+});
 
 /* ─────────────────────────────────────────────────────────────────────────────
    Shared card shell styles — inline-style objects extracted as constants

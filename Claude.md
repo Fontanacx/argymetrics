@@ -134,6 +134,7 @@ app/
   (cotizaciones)/[...slug]/  ← every detail page, generated from the COTIZACIONES registry
   insights/         ← /insights page route
   billeteras/       ← /billeteras page route (wallet ranking by amount)
+  poder-adquisitivo/ ← /poder-adquisitivo page route (inflation and dollar calculator)
   comparador/       ← /comparador page route (historical comparison)
   conversor/        ← /conversor page route
   legal/            ← /legal page route

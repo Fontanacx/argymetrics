@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { fetchDollarsWithHistory } from "@/lib/api/historical";
 import { fetchWalletDollars } from "@/lib/api/wallets";
 import { fetchLatamCurrencies } from "@/lib/api/latam";
@@ -7,12 +8,14 @@ import { Footer } from "@/app/components/layout";
 import { CurrencyConverter } from "@/app/components/conversor";
 import { SectionHeader } from "@/app/components/layout";
 import { ArrowLeftRight } from "lucide-react";
+import { buildPageMetadata } from "@/lib/utils/metadata";
 
-export const metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Conversor de Monedas — ArgyMetrics",
-  alternates: { canonical: "/conversor" },
-  description: "Calculadora de divisas con las cotizaciones en tiempo real del dólar blue, oficial, MEP, CCL y Cripto.",
-};
+  description:
+    "Calculadora de divisas con las cotizaciones en tiempo real del dólar blue, oficial, MEP, CCL y Cripto.",
+  path: "/conversor",
+});
 
 export const dynamic = "force-dynamic";
 

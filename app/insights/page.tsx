@@ -10,13 +10,14 @@ import { generateBriefingText } from "@/lib/utils/briefing-generator";
 import { buildBriefingInput } from "@/lib/utils/briefing-input";
 import { todayBuenosAiresISO } from "@/lib/utils/bandas";
 import { parseTimeTravelDate } from "@/lib/utils/time-travel";
+import { buildPageMetadata } from "@/lib/utils/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Resumen del Día — ArgyMetrics",
   description:
     "Resumen diario del mercado argentino: dólar, brecha, riesgo país, inflación, acciones y cripto, con consulta por fecha.",
-  alternates: { canonical: "/insights" },
-};
+  path: "/insights",
+});
 
 export const revalidate = 0;
 

@@ -3,13 +3,14 @@ import { Wallet } from "lucide-react";
 import { Navbar, Footer } from "@/app/components/layout";
 import WalletRanking from "@/app/components/billeteras/WalletRanking";
 import { fetchWalletQuotes } from "@/lib/api/wallets";
+import { buildPageMetadata } from "@/lib/utils/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Dónde comprar y vender dólar cripto (USDT) hoy — ArgyMetrics",
   description:
     "Ranking de billeteras argentinas para comprar o vender USDT: poné un monto y compará Lemon, Belo, Ripio, Fiwind y más, con las comisiones incluidas.",
-  alternates: { canonical: "/billeteras" },
-};
+  path: "/billeteras",
+});
 
 export const revalidate = 60;
 

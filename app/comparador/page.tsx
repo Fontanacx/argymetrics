@@ -7,15 +7,14 @@ import {
   HistoricalComparisonPageSkeleton,
   HistoricalComparisonSection,
 } from "@/app/components/dashboard";
+import { buildPageMetadata } from "@/lib/utils/metadata";
 
-export const metadata: Metadata = {
-  title: "Comparador Histórico",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Comparador Histórico — ArgyMetrics",
   description:
     "Compará la evolución del Dólar Blue, Dólar MEP, Riesgo País e Inflación en Argentina.",
-  alternates: {
-    canonical: "/comparador",
-  },
-};
+  path: "/comparador",
+});
 
 export const revalidate = 60;
 

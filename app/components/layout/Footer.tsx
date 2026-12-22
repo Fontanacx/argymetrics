@@ -54,7 +54,10 @@ export default function Footer() {
             </a>
           </p>
           <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-            La informacion es de caracter informativo y no constituye asesoramiento financiero.
+            La información es de carácter informativo y no constituye asesoramiento financiero.{" "}
+            <Link href="/legal" className="footer-link">
+              Aviso legal
+            </Link>
           </p>
         </div>
 

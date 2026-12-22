@@ -4,8 +4,9 @@ import { useState } from "react";
 import type { WalletQuote } from "@/lib/types";
 import { formatARS, formatPercentUnsigned, formatUSDT } from "@/lib/formatters/currency";
 import { formatTime } from "@/lib/formatters/date";
-import { isAmountInput, parseAmountInput } from "@/lib/formatters/amount";
+import { parseAmountInput } from "@/lib/formatters/amount";
 import { rankWallets, type AmountUnit, type WalletOperation } from "@/lib/utils/wallet-ranking";
+import AmountInput from "@/app/components/ui/AmountInput";
 import RankingTable from "./RankingTable";
 import ToggleGroup from "./ToggleGroup";
 
@@ -60,24 +61,7 @@ export default function WalletRanking({ wallets }: { wallets: WalletQuote[] }) {
             { value: "vender", label: "Vender USDT" },
           ]}
         />
-        <div className="flex-1">
-          <label htmlFor="monto" className="mb-1.5 block text-xs font-medium" style={{ color: "var(--text-muted)" }}>
-            Monto
-          </label>
-          <input
-            id="monto"
-            type="text"
-            inputMode="decimal"
-            autoComplete="off"
-            value={text}
-            onChange={(e) => {
-              const value = e.target.value.replace(/[$\s]/g, "");
-              if (isAmountInput(value)) setText(value);
-            }}
-            className="w-full rounded-lg border px-3 py-2 text-lg font-bold tabular-nums"
-            style={{ background: "var(--bg-primary)", borderColor: "var(--border-primary)", color: "var(--text-primary)" }}
-          />
-        </div>
+        <AmountInput id="monto" label="Monto" value={text} onChange={setText} />
         <ToggleGroup
           label="En"
           value={unit}

@@ -27,7 +27,7 @@ export default function Navbar({ isHome = false }: { isHome?: boolean }) {
     { href: "/#acciones", label: "Acciones" },
     { href: "/insights", label: "Resumen" },
     { href: "/conversor", label: "Conversor" },
-    { href: "/legal", label: "Legal" },
+    { href: "/poder-adquisitivo", label: "Inflación" },
   ];
 
   return (
