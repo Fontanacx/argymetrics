@@ -72,12 +72,7 @@ export function DatePicker() {
       {currentParam && currentParam !== today && (
         <button
           onClick={() => setAndNavigate(today)}
-          className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition-all hover:opacity-80 shadow-sm"
-          style={{
-            borderColor: "var(--color-accent)",
-            color: "var(--color-accent)",
-            background: "color-mix(in srgb, var(--color-accent) 10%, transparent)",
-          }}
+          className="insights-today-button"
         >
           <RotateCcw size={12} />
           HOY

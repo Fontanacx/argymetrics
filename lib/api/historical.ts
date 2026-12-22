@@ -12,12 +12,17 @@ import {
   REVALIDATE_HISTORICAL,
   DISPLAYED_CASAS,
   HISTORY_DAYS,
+  CASA_LABELS,
 } from "@/lib/constants";
 import { todayBuenosAiresISO } from "@/lib/utils/bandas";
-import { fetchAllDollars, fetchFxFactors } from "./dollars";
+import { sliceUntil } from "@/lib/utils/time-travel";
+import { fetchAllDollars } from "./dollars";
 import { isFiniteNumber, isRecord, parseDollarHistory, parseRiesgoPaisHistory } from "./guards";
 
 const round2 = (value: number): number => Number(value.toFixed(2));
+
+/** Entries kept for the analytics charts. */
+const FULL_HISTORY_ENTRIES = 365;
 
 // ---------------------------------------------------------------------------
 // Low-level history sources
@@ -59,15 +64,16 @@ async function fetchArgentinaDatosHistory(
  * Daily BCRA quotes for a foreign currency
  * (`/estadisticascambiarias/v1.0/Cotizaciones/{code}`), ascending by date.
  *
- * Covers at least the last `days` business days. Returns `[]` on failure.
+ * Covers at least the last `days` business days up to `hasta`. Returns `[]`
+ * on failure.
  */
 async function fetchBcraFxHistory(
   code: "EUR" | "BRL",
   days: number,
-  label: string
+  label: string,
+  hasta: string
 ): Promise<BcraFxPoint[]> {
   try {
-    const hasta = todayBuenosAiresISO();
     // Business days → calendar days, plus a margin for holidays.
     const calendarDays = Math.ceil((days * 7) / 5) + 20;
     const desde = new Date(Date.parse(`${hasta}T00:00:00Z`) - calendarDays * 86_400_000)
@@ -129,7 +135,8 @@ const FOREIGN_CASAS: Partial<Record<DollarCasa, { code: "EUR" | "BRL"; variant: 
 /**
  * History for the Euro / Real casas, built from the BCRA daily quotes:
  * - oficial: `tipoCotizacion` (same reference DolarAPI serves live).
- * - tarjeta: oficial × live tarjeta multiplier.
+ * - tarjeta: oficial × that day's dólar tarjeta / dólar oficial ratio, since the
+ *   card taxes changed over time.
  * - blue: that day's USD-per-unit cross (`tipoPase`) × that day's dólar blue
  *   compra/venta from ArgentinaDatos, so the blue spread is preserved.
  */
@@ -137,9 +144,10 @@ async function fetchForeignHistory(
   code: "EUR" | "BRL",
   variant: ForeignVariant,
   days: number,
-  label: string
+  label: string,
+  until: string
 ): Promise<DollarHistoryEntry[]> {
-  const fx = await fetchBcraFxHistory(code, days, label);
+  const fx = await fetchBcraFxHistory(code, days, label, until);
   if (fx.length === 0) return [];
 
   if (variant === "blue") {
@@ -158,9 +166,26 @@ async function fetchForeignHistory(
     return entries.slice(-days);
   }
 
-  const multiplier = variant === "tarjeta" ? (await fetchFxFactors()).tarjetaMultiplier : 1;
+  if (variant === "tarjeta") {
+    const [tarjeta, oficial] = await Promise.all([
+      fetchArgentinaDatosHistory("tarjeta", label),
+      fetchArgentinaDatosHistory("oficial", label),
+    ]);
+    const tarjetaByDate = new Map(tarjeta.map((e) => [e.fecha, e.venta]));
+    const oficialByDate = new Map(oficial.map((e) => [e.fecha, e.venta]));
+    const entries: DollarHistoryEntry[] = [];
+    for (const point of fx) {
+      const t = tarjetaByDate.get(point.fecha);
+      const o = oficialByDate.get(point.fecha);
+      if (!t || !o) continue;
+      const value = round2((point.cotizacion * t) / o);
+      entries.push({ fecha: point.fecha, compra: value, venta: value });
+    }
+    return entries.slice(-days);
+  }
+
   return fx.slice(-days).map((point) => {
-    const value = round2(point.cotizacion * multiplier);
+    const value = round2(point.cotizacion);
     return { fecha: point.fecha, compra: value, venta: value };
   });
 }
@@ -170,7 +195,8 @@ async function fetchForeignHistory(
 // ---------------------------------------------------------------------------
 
 /**
- * Fetches the last `days` history entries for a casa.
+ * Fetches the last `days` history entries for a casa, up to `until` (today by
+ * default).
  *
  * - Euro / Real variants come from the BCRA official quotes (see
  *   `fetchForeignHistory`).
@@ -179,16 +205,17 @@ async function fetchForeignHistory(
 async function fetchCasaHistory(
   casa: DollarCasa,
   days: number,
-  label: string
+  label: string,
+  until: string = todayBuenosAiresISO()
 ): Promise<DollarHistoryEntry[]> {
   const foreign = FOREIGN_CASAS[casa];
   if (foreign) {
-    return fetchForeignHistory(foreign.code, foreign.variant, days, label);
+    return fetchForeignHistory(foreign.code, foreign.variant, days, label, until);
   }
 
   // API returns ascending by date — take the last N valid entries
   const history = await fetchArgentinaDatosHistory(casa, label);
-  return history.slice(-days);
+  return sliceUntil(history, until, days);
 }
 
 // ---------------------------------------------------------------------------
@@ -331,32 +358,64 @@ export async function fetchDollarsWithHistory(): Promise<DollarWithHistory[]> {
   });
 }
 
+/**
+ * Same shape as `fetchDollarsWithHistory`, but with the closing quotes of a past
+ * date (or the last business day before it). Casas without data are omitted.
+ */
+export async function fetchDollarsAsOf(date: string): Promise<DollarWithHistory[]> {
+  const histories = await Promise.all(
+    DISPLAYED_CASAS.map((casa) => fetchCasaHistory(casa, HISTORY_DAYS, "fetchDollarsAsOf", date))
+  );
+
+  return DISPLAYED_CASAS.flatMap((casa, i) => {
+    const history = histories[i];
+    const last = history[history.length - 1];
+    if (!last) return [];
+    return [
+      {
+        rate: {
+          moneda: FOREIGN_CASAS[casa]?.code ?? "USD",
+          casa,
+          nombre: CASA_LABELS[casa],
+          compra: last.compra,
+          venta: last.venta,
+          fechaActualizacion: last.fecha,
+        },
+        history,
+        variacion: computeVariation(history),
+      },
+    ];
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Full history fetchers (analytics charts — up to 365 days)
 // ---------------------------------------------------------------------------
 
 /**
  * Fetches the full price history for a dollar type, sliced to the
- * last `days` entries. Used for the analytics charts, not the sparklines.
+ * last 365 entries. Used for the analytics charts, not the sparklines.
  *
  * @param casa - Dollar type identifier (e.g. "blue", "oficial").
- * @param days - Maximum number of entries (365 by default).
- * @returns Array of historical entries, or empty array on failure.
+ * @param until - Last date to include, `YYYY-MM-DD` (today by default).
+ * @returns Array of historical entries (up to 365), or empty array on failure.
  */
 export async function fetchFullDollarHistory(
   casa: DollarCasa,
-  days = 365
+  until?: string
 ): Promise<DollarHistoryEntry[]> {
-  return fetchCasaHistory(casa, days, "fetchFullDollarHistory");
+  return fetchCasaHistory(casa, FULL_HISTORY_ENTRIES, "fetchFullDollarHistory", until);
 }
 
 /**
  * Fetches the full riesgo pais history from ArgentinaDatos, sliced to
- * the last `days` entries (365 by default).
+ * the last 365 entries up to `until` (today by default).
  *
  * @returns Array of riesgo pais entries, or empty array on failure.
  */
-export async function fetchRiesgoPaisHistory(days = 365): Promise<RiesgoPaisHistoryEntry[]> {
+export async function fetchRiesgoPaisHistory(
+  until: string = todayBuenosAiresISO()
+): Promise<RiesgoPaisHistoryEntry[]> {
   try {
     const res = await fetch(
       `${ARGENTINADATOS_BASE}/v1/finanzas/indices/riesgo-pais`,
@@ -375,7 +434,7 @@ export async function fetchRiesgoPaisHistory(days = 365): Promise<RiesgoPaisHist
       return [];
     }
 
-    return parseRiesgoPaisHistory(data).slice(-days);
+    return sliceUntil(parseRiesgoPaisHistory(data), until, FULL_HISTORY_ENTRIES);
   } catch (error) {
     console.error("[fetchRiesgoPaisHistory] Network error", error);
     return [];

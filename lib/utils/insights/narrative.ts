@@ -53,6 +53,17 @@ export function generateNarrative(category: InsightCategory, cards: InsightCard[
       : "Panel de acciones sin movimientos destacables.";
   }
 
+  if (category === "wallets") {
+    const buy = cards.find((c) => c.id === "wallet-cheapest");
+    const sell = cards.find((c) => c.id === "wallet-expensive");
+
+    const parts: string[] = [];
+    if (buy) parts.push(`${buy.value} tiene el USDT más barato para comprar`);
+    if (sell) parts.push(`${sell.value} es la que mejor paga al venderlo`);
+
+    return parts.length > 0 ? `${parts.join(". ")}.` : "Billeteras sin cotizaciones actuales.";
+  }
+
   // indicators
   const riesgo = cards.find((c) => c.id === "indicator-riesgo");
   const inflacion = cards.find((c) => c.id === "indicator-inflacion");

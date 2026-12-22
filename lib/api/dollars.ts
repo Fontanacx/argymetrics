@@ -1,4 +1,4 @@
-import type { DollarRate, DollarCasa, DollarQuote, FxFactors } from "../types";
+import type { DollarRate, DollarCasa, DollarQuote } from "../types";
 import {
   DOLARAPI_BASE,
   REVALIDATE_DOLLARS,
@@ -95,16 +95,6 @@ function computeUsdCross(dolares: DollarRate[], quote: DollarQuote | null): numb
   const usdMid = (mayorista && midpoint(mayorista)) ?? (oficial && midpoint(oficial)) ?? null;
   if (foreignMid === null || usdMid === null) return null;
   return foreignMid / usdMid;
-}
-
-/**
- * Fetches the live tarjeta multiplier used to synthesise tarjeta histories.
- * The request shares URL and revalidation with `fetchAllDollars`, so Next.js
- * dedupes it within a render.
- */
-export async function fetchFxFactors(): Promise<FxFactors> {
-  const dolares = await fetchDolaresList();
-  return { tarjetaMultiplier: computeTarjetaMultiplier(dolares ?? []) };
 }
 
 // ---------------------------------------------------------------------------

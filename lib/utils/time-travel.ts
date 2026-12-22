@@ -1,3 +1,5 @@
+import type { InflacionMensual } from "@/lib/types";
+
 /**
  * Primera fecha consultable en el Resumen (`/insights?date=`): el inicio de la
  * serie más corta que usa, la del dólar cripto en ArgentinaDatos.
@@ -58,4 +60,26 @@ export function computeBrechaAsOf(
   const o = findValueAsOf(oficial, target, (e) => e.venta);
   if (!b || !o || o.value <= 0) return null;
   return ((b.value - o.value) / o.value) * 100;
+}
+
+/** Últimas `max` entradas de una serie ascendente hasta `until` inclusive. */
+export function sliceUntil<T extends { fecha: string }>(history: T[], until: string, max: number): T[] {
+  return history.filter((entry) => entry.fecha <= until).slice(-max);
+}
+
+/**
+ * Día del mes en que el IPC del mes anterior ya está publicado. El INDEC lo
+ * difunde entre el 10 y el 15 y las fuentes no informan la fecha exacta, así que
+ * se usa el límite superior: nunca se muestra un dato que todavía no existía.
+ */
+const IPC_PUBLICATION_DAY = 15;
+
+/** Entradas mensuales de IPC que ya estaban publicadas en `date`. */
+export function inflacionPublishedBy(history: InflacionMensual[], date: string): InflacionMensual[] {
+  return history.filter(({ fecha }) => {
+    const nextMonth = new Date(`${fecha.slice(0, 7)}-01T12:00:00Z`);
+    nextMonth.setUTCMonth(nextMonth.getUTCMonth() + 1);
+    const published = `${nextMonth.toISOString().slice(0, 7)}-${IPC_PUBLICATION_DAY}`;
+    return published <= date;
+  });
 }

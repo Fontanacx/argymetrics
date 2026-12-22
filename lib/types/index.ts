@@ -41,15 +41,6 @@ export type DollarCasa =
 export type DollarQuote = Omit<DollarRate, "casa">;
 
 /**
- * Factors derived from live DolarAPI quotes and used to synthesise the
- * Euro / Real "tarjeta" and Euro Blue variants.
- */
-export interface FxFactors {
-  /** Tarjeta / oficial ratio (percepciones sobre el dólar oficial). */
-  tarjetaMultiplier: number;
-}
-
-/**
  * Daily BCRA quote for a foreign currency
  * (`/estadisticascambiarias/v1.0/Cotizaciones/{code}`).
  */
@@ -361,6 +352,32 @@ export interface BriefingInput {
   btc: { value: number; variation: number | null };
   eth: { value: number; variation: number | null };
   wallets: { name: string; compra: number; venta: number }[];
+}
+
+/**
+ * Everything the Resumen shows, either live or as of a past date. The briefing,
+ * the semáforo and every tab read from the same snapshot.
+ */
+export interface MarketSnapshot {
+  dollars: DollarWithHistory[];
+  riesgoPais: RiesgoPais | null;
+  inflacion: InflacionMensual | null;
+  commodities: CommodityQuote[];
+  cryptos: Record<"btc" | "eth", CryptoRate | null>;
+  stocks: StockData[];
+  /** Empty for past dates: wallets have no historical quotes. */
+  walletDollars: DollarWithHistory[];
+  histories: {
+    blue: DollarHistoryEntry[];
+    oficial: DollarHistoryEntry[];
+    mep: DollarHistoryEntry[];
+    riesgoPais: RiesgoPaisHistoryEntry[];
+    inflacion: InflacionMensual[];
+    gold: { fecha: string; valor: number }[];
+    brent: { fecha: string; valor: number }[];
+    btc: CryptoHistoryEntry[];
+    eth: CryptoHistoryEntry[];
+  };
 }
 
 export interface SemaforoItem {

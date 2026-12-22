@@ -207,9 +207,9 @@ describe("computeWalletInsights", () => {
       makeDollar("lemoncash", 1395, 1410, null),
     ]);
     assert.equal(byId(cards, "wallet-cheapest").value, CASA_LABELS.belo);
-    assert.equal(byId(cards, "wallet-cheapest").subtitle, "Cotización: $ 1.380,00");
+    assert.equal(byId(cards, "wallet-cheapest").subtitle, "Cotización: $ 1.400,00");
     assert.equal(byId(cards, "wallet-expensive").value, CASA_LABELS.lemoncash);
-    assert.equal(byId(cards, "wallet-expensive").subtitle, "Cotización: $ 1.410,00");
+    assert.equal(byId(cards, "wallet-expensive").subtitle, "Cotización: $ 1.395,00");
   });
 
   test("genera la card de spread cuando hay compra y venta", () => {
@@ -291,6 +291,17 @@ describe("generateNarrative", () => {
     assert.equal(
       generateNarrative("crypto", computeCryptoInsights({ btc: rate(3), eth: rate(1) })),
       "Mercado crypto con tendencia alcista. Bitcoin (BTC) es el mejor activo del día.",
+    );
+  });
+
+  test("billeteras: dónde comprar y dónde vender", () => {
+    const cards = computeWalletInsights([
+      makeDollar("belo", 1380, 1400, null),
+      makeDollar("lemoncash", 1395, 1410, null),
+    ]);
+    assert.equal(
+      generateNarrative("wallets", cards),
+      "Belo tiene el USDT más barato para comprar. Lemon Cash es la que mejor paga al venderlo.",
     );
   });
 

@@ -15,15 +15,15 @@ export function computeWalletInsights(wallets: DollarWithHistory[]): InsightCard
 
   const cards: InsightCard[] = [];
 
-  // Cheapest to buy
-  const withBuy = wallets.filter((w) => w.rate.compra > 0);
+  // Cheapest to buy: the user pays the wallet's selling price (venta).
+  const withBuy = wallets.filter((w) => w.rate.venta > 0);
   if (withBuy.length > 0) {
-    const cheapest = [...withBuy].sort((a, b) => a.rate.compra - b.rate.compra)[0];
+    const cheapest = [...withBuy].sort((a, b) => a.rate.venta - b.rate.venta)[0];
     cards.push({
       id: "wallet-cheapest",
       label: "Más barato (Cambiar ARS a USDT)",
       value: CASA_LABELS[cheapest.rate.casa] ?? cheapest.rate.nombre,
-      subtitle: `Cotización: ${formatARS(cheapest.rate.compra)}`,
+      subtitle: `Cotización: ${formatARS(cheapest.rate.venta)}`,
       sentiment: "positive",
       size: "normal",
       sparklineData: cheapest.history?.slice(-7) as unknown[],
@@ -32,15 +32,15 @@ export function computeWalletInsights(wallets: DollarWithHistory[]): InsightCard
     });
   }
 
-  // Most Expensive to Sell
-  const withSell = wallets.filter((w) => w.rate.venta > 0);
+  // Best to sell: the user receives the wallet's buying price (compra).
+  const withSell = wallets.filter((w) => w.rate.compra > 0);
   if (withSell.length > 0) {
-    const expensive = [...withSell].sort((a, b) => b.rate.venta - a.rate.venta)[0];
+    const expensive = [...withSell].sort((a, b) => b.rate.compra - a.rate.compra)[0];
     cards.push({
       id: "wallet-expensive",
       label: "Más alto (Cambiar USDT a ARS)",
       value: CASA_LABELS[expensive.rate.casa] ?? expensive.rate.nombre,
-      subtitle: `Cotización: ${formatARS(expensive.rate.venta)}`,
+      subtitle: `Cotización: ${formatARS(expensive.rate.compra)}`,
       sentiment: "positive",
       size: "normal",
       sparklineData: expensive.history?.slice(-7) as unknown[],

@@ -114,6 +114,20 @@ export function formatDateOnly(dateStr: string): string {
 }
 
 /**
+ * Formats a date-only string as a long date (es-AR).
+ * Example: "2026-12-21" → "lunes, 21 de diciembre de 2026"
+ */
+export function formatLongDate(dateStr: string): string {
+  return new Intl.DateTimeFormat("es-AR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "America/Argentina/Buenos_Aires",
+  }).format(new Date(`${dateStr}T12:00:00Z`));
+}
+
+/**
  * Formats a date/time string as HH:MM (24-hour, es-AR, Argentine timezone).
  * Used for the 24H chart X-axis in the IndicatorDetail modal.
  * Example: "2026-03-26T14:30:00" → "14:30"

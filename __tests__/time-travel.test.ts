@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import {
   computeBrechaAsOf,
   findValueAsOf,
+  inflacionPublishedBy,
   parseTimeTravelDate,
   shiftISODate,
+  sliceUntil,
 } from "@/lib/utils/time-travel";
 
 const HOY = "2026-12-21";
@@ -62,4 +64,23 @@ describe("computeBrechaAsOf", () => {
   test("sin datos devuelve null", () => {
     assert.equal(computeBrechaAsOf([], oficial, HOY), null);
   });
+});
+
+test("sliceUntil corta por fecha y conserva las últimas entradas", () => {
+  const serie = ["2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20"].map((fecha) => ({ fecha }));
+  assert.deepEqual(sliceUntil(serie, "2026-12-19", 2).map((e) => e.fecha), ["2026-12-18", "2026-12-19"]);
+  assert.deepEqual(sliceUntil(serie, "2026-01-01", 2), []);
+});
+
+test("inflacionPublishedBy no muestra un IPC antes de su publicación", () => {
+  // ArgentinaDatos fecha a fin de mes; el INDEC, al primer día.
+  for (const dia of ["01", "28"]) {
+    const ipc = ["2024-03", "2024-04", "2024-05", "2024-12"].map((m) => ({ fecha: `${m}-${dia}`, valor: 1 }));
+    const ultimo = (date: string) => inflacionPublishedBy(ipc, date).at(-1)?.fecha.slice(0, 7);
+    assert.equal(ultimo("2024-06-10"), "2024-04");
+    assert.equal(ultimo("2024-06-15"), "2024-05");
+    assert.equal(ultimo("2025-01-14"), "2024-05");
+    assert.equal(ultimo("2025-01-15"), "2024-12");
+    assert.equal(ultimo("2024-01-01"), undefined);
+  }
 });
