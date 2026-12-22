@@ -8,7 +8,7 @@ import { parseAmountInput } from "@/lib/formatters/amount";
 import { rankWallets, type AmountUnit, type WalletOperation } from "@/lib/utils/wallet-ranking";
 import AmountInput from "@/app/components/ui/AmountInput";
 import RankingTable from "./RankingTable";
-import ToggleGroup from "./ToggleGroup";
+import ToggleGroup from "@/app/components/ui/ToggleGroup";
 
 const DEFAULT_AMOUNT: Record<AmountUnit, string> = { ars: "100.000", usdt: "100" };
 

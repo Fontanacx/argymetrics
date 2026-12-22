@@ -7,7 +7,7 @@ import { formatARS, formatPercentUnsigned, formatUSD } from "@/lib/formatters/cu
 import { formatMonthYear } from "@/lib/formatters/date";
 import { TODAY, convertAmount } from "@/lib/utils/purchasing-power";
 import AmountInput from "@/app/components/ui/AmountInput";
-import MonthSelect from "./MonthSelect";
+import MonthSelect from "@/app/components/ui/MonthSelect";
 
 function monthLabel(month: string): string {
   return month === TODAY ? "hoy" : formatMonthYear(`${month}-01`).toLowerCase();

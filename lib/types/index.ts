@@ -521,11 +521,18 @@ export interface WalletQuote {
 
 /** Monthly series used to move pesos between dates. */
 export interface PurchasingSeries {
-  key: "ipc" | "blue" | "oficial" | "mep";
+  key: "ipc" | "blue" | "oficial" | "mep" | "plazoFijo";
   label: string;
   monthly: Record<string, number>; // "YYYY-MM" → price index or average rate
   latest: number;                  // most recent value, used for "today"
   latestDate: string;
+}
+
+/** 30-day term deposit rates (TNA as a fraction) of a bank. */
+export interface DepositRate {
+  entidad: string;
+  tnaClientes: number | null;
+  tnaNoClientes: number | null; // null: not available to non-customers
 }
 
 // ---------------------------------------------------------------------------

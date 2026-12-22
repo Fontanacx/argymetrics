@@ -36,6 +36,7 @@
 | Indices (S&P 500, Nasdaq, Dow Jones) | Yahoo Finance | 5 min |
 | Billeteras Virtuales (AstroPay, Lemon, Belo, Ripio, Fiwind, etc.) | CriptoYa | 1 min |
 | Monedas LATAM (MXN, COP, UYU, PEN, CLP, PYG) | DolarAPI / ER-API | 1 min |
+| Tasas de plazo fijo, historicas y por banco | ArgentinaDatos (BCRA) | 1 h |
 | Series historicas (comparador, dolar, riesgo pais, inflacion) | ArgentinaDatos | 1 h |
 
 ## Experiencia del producto
@@ -44,6 +45,7 @@
 - **Real en billeteras**: cotizaciones PIX de Mercado Pago, Belo, Lemon, AstroPay y otras billeteras, con precio para pagar y para cobrar.
 - **Ranking de billeteras** (`/billeteras`): dónde conviene comprar o vender USDT según el monto, con la comisión de cada billetera incluida.
 - **Calculadora de poder adquisitivo** (`/poder-adquisitivo`): actualiza pesos entre dos fechas por inflación y los compara con el dólar blue, oficial y MEP, desde 2017.
+- **Plazo fijo** (`/plazo-fijo`): tasas a 30 días de cada banco y comparación histórica contra el dólar y la inflación.
 - **Otras monedas**: MXN, COP, UYU, PEN, CLP y PYG en el panel principal y en el conversor.
 - **Comparador histórico**: contrasta Dólar Blue, MEP, Riesgo País e Inflación en períodos de 7, 30, 90 días, 1 año o un rango personalizado.
 - **Lectura relativa base 100**: permite comparar tendencias con unidades distintas sin perder los valores nominales.

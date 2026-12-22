@@ -1,3 +1,4 @@
+import { formatRate } from "@/lib/formatters/currency";
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -157,4 +158,10 @@ describe("metrics", () => {
     assert.equal(m?.average, 3.67);
     assert.equal(m?.changePercent, 33.33);
   });
+});
+
+test("formatRate conserva hasta dos decimales", () => {
+  assert.equal(formatRate(24.15), "24,15%");
+  assert.equal(formatRate(0.2025 * 100), "20,25%");
+  assert.equal(formatRate(24), "24%");
 });

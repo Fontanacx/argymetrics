@@ -28,6 +28,7 @@ export default function Navbar({ isHome = false }: { isHome?: boolean }) {
     { href: "/insights", label: "Resumen" },
     { href: "/conversor", label: "Conversor" },
     { href: "/poder-adquisitivo", label: "Inflación" },
+    { href: "/plazo-fijo", label: "Plazo fijo" },
   ];
 
   return (
@@ -64,7 +65,7 @@ export default function Navbar({ isHome = false }: { isHome?: boolean }) {
         </Link>
 
         {/* Desktop Nav */}
-        <div className="hidden md:flex items-center gap-5">
+        <div className="hidden xl:flex items-center gap-5">
           {navLinks.map((link) => (
             <Link
               key={link.href}
@@ -82,7 +83,7 @@ export default function Navbar({ isHome = false }: { isHome?: boolean }) {
         </div>
 
         {/* Mobile Nav Toggle */}
-        <div className="flex md:hidden items-center gap-3">
+        <div className="flex xl:hidden items-center gap-3">
           <ThemeToggle />
           <button
             type="button"
@@ -100,7 +101,7 @@ export default function Navbar({ isHome = false }: { isHome?: boolean }) {
       {/* Mobile Menu Dropdown */}
       {isMenuOpen && (
         <div 
-          className="md:hidden border-t px-4 py-3 flex flex-col gap-3 absolute w-full left-0 origin-top animate-in slide-in-from-top-2"
+          className="xl:hidden border-t px-4 py-3 flex flex-col gap-3 absolute w-full left-0 origin-top animate-in slide-in-from-top-2"
           style={{ 
             borderColor: "var(--border-subtle)", 
             background: "var(--bg-primary)",

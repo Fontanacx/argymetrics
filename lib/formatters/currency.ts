@@ -76,6 +76,16 @@ export function formatPercentUnsigned(value: number): string {
   return `${unsignedPercentFormatter.format(value)}%`.replace(/[\u00A0\u202F]/g, ' ');
 }
 
+const rateFormatter = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 2 });
+
+/**
+ * Formats an interest rate, where the second decimal matters.
+ * Example: 24.15 → "24,15%", 24 → "24%"
+ */
+export function formatRate(value: number): string {
+  return `${rateFormatter.format(value)}%`;
+}
+
 /**
  * Formats a USDT amount.
  * Example: 56.6572 → "56,66 USDT"

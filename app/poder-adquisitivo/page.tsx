@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Calculator } from "lucide-react";
+import Link from "next/link";
 import { Navbar, Footer } from "@/app/components/layout";
 import PurchasingPower from "@/app/components/poder-adquisitivo/PurchasingPower";
 import { fetchPurchasingSeries } from "@/lib/api/purchasing-power";
@@ -40,7 +41,11 @@ export default async function PoderAdquisitivoPage() {
             <p className="mt-4 text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
               Inflación: IPC nacional del INDEC, con datos hasta {formatMonthYear(series[0].latestDate).toLowerCase()}.
               Dólares: promedio del precio de venta de cada mes y, para hoy, la última cotización de venta. Es
-              un cálculo aproximado, sin comisiones ni intereses.
+              un cálculo aproximado, sin comisiones ni intereses. Para compararlo con un plazo fijo, mirá{" "}
+              <Link href="/plazo-fijo" className="font-semibold hover:underline">
+                qué rindió más
+              </Link>
+              .
             </p>
           </>
         ) : (

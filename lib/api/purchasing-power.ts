@@ -1,11 +1,9 @@
 import type { DollarCasa, PurchasingSeries } from "../types";
+import { FIRST_COMPARABLE_MONTH } from "@/lib/constants";
 import { buildPriceIndex, monthlyAverages } from "@/lib/utils/purchasing-power";
 import { fetchAllDollars } from "./dollars";
 import { fetchDollarHistorySince } from "./historical";
 import { fetchInflacionHistory } from "./indicators";
-
-/** INDEC's national IPC starts here; earlier official data is not comparable. */
-const FIRST_MONTH = "2017-01";
 
 const DOLLARS: { key: PurchasingSeries["key"]; casa: DollarCasa; label: string }[] = [
   { key: "blue", casa: "blue", label: "dólar blue" },
@@ -21,10 +19,10 @@ export async function fetchPurchasingSeries(): Promise<PurchasingSeries[]> {
   const [inflacion, rates, ...histories] = await Promise.all([
     fetchInflacionHistory(),
     fetchAllDollars(),
-    ...DOLLARS.map(({ casa }) => fetchDollarHistorySince(casa, `${FIRST_MONTH}-01`)),
+    ...DOLLARS.map(({ casa }) => fetchDollarHistorySince(casa, `${FIRST_COMPARABLE_MONTH}-01`)),
   ]);
 
-  const published = inflacion.filter(({ fecha }) => fecha.slice(0, 7) >= FIRST_MONTH);
+  const published = inflacion.filter(({ fecha }) => fecha.slice(0, 7) >= FIRST_COMPARABLE_MONTH);
   const last = published[published.length - 1];
   if (!last) return [];
 

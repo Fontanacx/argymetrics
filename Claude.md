@@ -136,6 +136,7 @@ app/
   insights/         ← /insights page route
   billeteras/       ← /billeteras page route (wallet ranking by amount)
   poder-adquisitivo/ ← /poder-adquisitivo page route (inflation and dollar calculator)
+  plazo-fijo/       ← /plazo-fijo page route (bank rates and returns comparison)
   comparador/       ← /comparador page route (historical comparison)
   conversor/        ← /conversor page route
   legal/            ← /legal page route

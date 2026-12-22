@@ -17,6 +17,12 @@ export const REVALIDATE_INDICES = 300; // 5 minutes, same as stocks
 export const REVALIDATE_RESERVAS = 3600;
 export const BCRA_BASE = "https://api.bcra.gob.ar";
 
+/**
+ * Primer mes de las comparaciones con inflación: ahí empieza el IPC nacional
+ * del INDEC. Los datos oficiales anteriores no son comparables.
+ */
+export const FIRST_COMPARABLE_MONTH = "2017-01";
+
 /** Las bandas se recalculan una vez por día hábil; 1 h alcanza de sobra. */
 export const REVALIDATE_BANDAS = 3600;
 
