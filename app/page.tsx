@@ -40,7 +40,7 @@ export default function Home() {
       <Suspense fallback={<TickerSkeleton />}>
         <TickerSection />
       </Suspense>
-      <Navbar />
+      <Navbar isHome />
 
       <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
         <DashboardIntro />

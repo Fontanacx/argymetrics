@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import ThemeToggle from "../ThemeToggle";
 import CardStylePicker from "../dashboard/CardStylePicker";
 import BrandLogo from "./BrandLogo";
@@ -11,11 +10,13 @@ import BrandLogo from "./BrandLogo";
 /**
  * Sticky navbar with frosted glass effect, branding, theme toggle,
  * and responsive section navigation.
+ *
+ * `isHome` is explicit instead of read from `usePathname`: when Vercel
+ * regenerates the static home, the server pathname is not "/" and the card
+ * style picker was missing from the HTML (hydration mismatch).
  */
-export default function Navbar() {
+export default function Navbar({ isHome = false }: { isHome?: boolean }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const pathname = usePathname();
-  const isHome = pathname === "/";
 
   const navLinks = [
     { href: "/#divisas", label: "Divisas" },
