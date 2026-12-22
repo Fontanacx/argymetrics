@@ -1,5 +1,6 @@
 import type { CriptoYaQuote, DollarWithHistory, DollarCasa, WalletQuote } from "../types";
-import { API_TIMEOUT_MS, CASA_LABELS, CRIPTOYA_BASE, REVALIDATE_WALLETS } from "@/lib/constants";
+import { API_TIMEOUT_MS, ARGENTINADATOS_BASE, CASA_LABELS, CRIPTOYA_BASE, REVALIDATE_WALLETS } from "@/lib/constants";
+import { parseEntityLogo } from "@/lib/utils/entity-logo";
 import { isFiniteNumber, isRecord, readFiniteNumber } from "./guards";
 
 const WALLETS_INFO: { key: string; nombre: string; casa: DollarCasa }[] = [
@@ -23,6 +24,22 @@ const RANKING_ONLY: { key: string; nombre: string }[] = [
   { key: "tiendacrypto", nombre: "TiendaCrypto" },
   { key: "vitawallet", nombre: "Vita Wallet" },
 ];
+
+/** Logo files served by ArgentinaDatos, by CriptoYa key. */
+const LOGOS: Record<string, string> = {
+  astropay: "astropay.png",
+  belo: "belo.png",
+  cocoscrypto: "cocos.png",
+  decrypto: "decrypto.png",
+  fiwind: "fiwind.png",
+  lemoncash: "lemon.png",
+  letsbit: "letsbit.png",
+  ripio: "ripio.png",
+  takenos: "takenos.svg",
+  tiendacrypto: "tiendacrypto.png",
+  vitawallet: "vitawallet.svg",
+  wallbit: "wallbit.png",
+};
 
 /** CriptoYa keeps serving the last quote of exchanges that stopped reporting. */
 const MAX_QUOTE_AGE_SECONDS = 3600;
@@ -119,10 +136,12 @@ export async function fetchWalletQuotes(): Promise<WalletQuote[]> {
       {
         id: key,
         nombre,
+        logo: parseEntityLogo(LOGOS[key] && `${ARGENTINADATOS_BASE}/static/logos/${LOGOS[key]}`),
         precioCompra: quote.totalAsk,
         precioVenta: quote.totalBid,
         comisionCompra: (quote.totalAsk / quote.ask - 1) * 100,
         comisionVenta: (1 - quote.totalBid / quote.bid) * 100,
+        nota: null,
         fechaActualizacion: quoteDate(quote),
       },
     ];

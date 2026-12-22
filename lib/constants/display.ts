@@ -90,18 +90,16 @@ const COMPANY_LOGO_SOURCES: Record<string, string> = {
   "LOMA.BA": "/logos/loma.png",
 };
 
-export const INDEX_TICKERS = ["^GSPC", "^IXIC", "^DJI"];
+/** MSCI Merval: el índice de BYMA que reemplazó al S&P Merval el 19/10/2026. */
+export const MERVAL_SYMBOL = "^768692-ARS-STRD";
+
+export const INDEX_TICKERS = [MERVAL_SYMBOL, "^GSPC", "^IXIC", "^DJI"];
 
 export const INDEX_NAMES: Record<string, string> = {
+  [MERVAL_SYMBOL]: "MSCI Merval",
   "^GSPC": "S&P 500",
   "^IXIC": "Nasdaq",
   "^DJI": "Dow Jones",
-};
-
-export const INDEX_CURRENCIES: Record<string, "ARS" | "USD"> = {
-  "^GSPC": "USD",
-  "^IXIC": "USD",
-  "^DJI": "USD",
 };
 
 /**

@@ -33,7 +33,8 @@
 | Commodities (Oro, Brent, Gas Natural) | Yahoo Finance | 5 min (cotizacion) / 1 h (historial) |
 | Acciones Argentinas (11 empresas BYMA) | Yahoo Finance | 5 min |
 | Acciones Internacionales (7 empresas NASDAQ/KRX) | Yahoo Finance | 5 min |
-| Indices (S&P 500, Nasdaq, Dow Jones) | Yahoo Finance | 5 min |
+| Indices (MSCI Merval, S&P 500, Nasdaq, Dow Jones) | Yahoo Finance | 5 min |
+| Dolar oficial y MEP por banco y billetera | ComparaDolar | 2 min |
 | Billeteras Virtuales (AstroPay, Lemon, Belo, Ripio, Fiwind, etc.) | CriptoYa | 1 min |
 | Monedas LATAM (MXN, COP, UYU, PEN, CLP, PYG) | DolarAPI / ER-API | 1 min |
 | Tasas de plazo fijo, historicas y por banco | ArgentinaDatos (BCRA) | 1 h |
@@ -43,7 +44,7 @@
 
 - **Economía real**: salario real contra IPC, actividad económica (EMAE), canasta básica, pobreza e inflación por región, con datos oficiales del INDEC.
 - **Real en billeteras**: cotizaciones PIX de Mercado Pago, Belo, Lemon, AstroPay y otras billeteras, con precio para pagar y para cobrar.
-- **Ranking de billeteras** (`/billeteras`): dónde conviene comprar o vender USDT según el monto, con la comisión de cada billetera incluida.
+- **Dónde comprar dólares** (`/billeteras`): ranking de bancos y billeteras para comprar o vender dólar oficial, MEP y USDT según el monto.
 - **Calculadora de poder adquisitivo** (`/poder-adquisitivo`): actualiza pesos entre dos fechas por inflación y los compara con el dólar blue, oficial y MEP, desde 2017.
 - **Plazo fijo** (`/plazo-fijo`): tasas a 30 días de cada banco y comparación histórica contra el dólar y la inflación.
 - **Favoritos**: marcá con la estrella las cotizaciones que más mirás y aparecen primero en la home. Se guardan en el navegador, sin login.

@@ -1,5 +1,5 @@
 import type { MarketIndex } from "../types";
-import { INDEX_TICKERS, INDEX_NAMES, INDEX_CURRENCIES, REVALIDATE_INDICES } from "@/lib/constants";
+import { INDEX_TICKERS, INDEX_NAMES, REVALIDATE_INDICES } from "@/lib/constants";
 import { isStale } from "@/lib/utils/history";
 import { computeYahooVariation, fetchYahooChart, parseYahooHistory } from "./yahoo";
 
@@ -22,7 +22,7 @@ export async function fetchMarketIndex(symbol: string): Promise<MarketIndex | nu
   const low = meta.regularMarketDayLow || value;
 
   // 1-year daily history (structurally identical to MarketIndexHistoryEntry)
-  const history = parseYahooHistory(data.timestamp, data.close);
+  const history = parseYahooHistory(data);
 
   const updatedAt =
     typeof meta.regularMarketTime === "number"
@@ -39,7 +39,6 @@ export async function fetchMarketIndex(symbol: string): Promise<MarketIndex | nu
     variation,
     high,
     low,
-    currency: INDEX_CURRENCIES[symbol] || "USD",
     history,
     updatedAt,
   };

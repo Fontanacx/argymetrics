@@ -20,7 +20,7 @@ export default function Navbar({ isHome = false }: { isHome?: boolean }) {
 
   const navLinks = [
     { href: "/#divisas", label: "Divisas" },
-    { href: "/billeteras", label: "Billeteras" },
+    { href: "/billeteras", label: "Dónde comprar" },
     { href: "/#indicadores", label: "Indicadores" },
     { href: "/#economia-real", label: "Economía" },
     { href: "/comparador", label: "Comparador" },

@@ -40,6 +40,10 @@ export const BCRA_SERIES = {
 } as const;
 export const INDEC_BASE = "https://api.indec.gob.ar/v1";
 export const COMPARAPIX_BASE = "https://api.comparapix.ar";
+export const COMPARADOLAR_BASE = "https://api.comparadolar.ar";
+
+/** Oficial y MEP por banco y billetera. */
+export const REVALIDATE_ENTITIES = 120;
 
 /** ComparaPix quotes refresh frequently; revalidate every 2 minutes. */
 export const REVALIDATE_BRL_WALLETS = 120;

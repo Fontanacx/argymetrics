@@ -194,6 +194,11 @@ export const INDICATOR_DEFINITIONS: Record<string, string> = {
     "Mercado Libre (MELI) es la empresa de tecnología más valiosa de América Latina, líder en comercio electrónico y fintech. Opera el marketplace más grande de la región y su ecosistema de pagos Mercado Pago, siendo un referente del sector tech argentino a nivel global.",
 
   // Market Indices
+  "^768692-ars-strd":
+    "El Merval es el principal índice de la bolsa argentina: sigue a las acciones más negociadas en BYMA. " +
+    "Desde el 19 de octubre de 2026 lo calcula MSCI y se llama MSCI Merval, en reemplazo del S&P Merval. " +
+    "Usa otra escala (partió de 100.000 puntos el 16 de octubre de 2026), así que sus valores no se comparan con los del índice anterior.",
+
   "^gspc":
     "El S&P 500 es el índice bursátil más importante del mundo, compuesto por las 500 empresas de mayor capitalización " +
     "listadas en las bolsas de Estados Unidos. Es considerado el mejor indicador individual del mercado de renta variable " +

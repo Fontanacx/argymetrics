@@ -117,13 +117,9 @@ export default function MarketTicker({ rates, riesgoPais, commodities, cryptos, 
   // 7. Add Market Indices
   if (indices) {
     indices.filter((idx) => !isStale(idx.updatedAt, new Date())).forEach((idx) => {
-      const formattedValue =
-        idx.currency === "ARS"
-          ? formatARS(idx.value)
-          : `${formatUSD(idx.value).replace("US$ ", "")} pts`;
       items.push({
         label: (INDEX_NAMES[idx.symbol] || idx.name).toUpperCase(),
-        value: formattedValue,
+        value: formatValueAs(idx.value, "index"),
         change: idx.variation,
       });
     });

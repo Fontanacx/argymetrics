@@ -68,5 +68,5 @@ export async function fetchCommodityHistory(
     return [];
   }
 
-  return parseYahooHistory(data.timestamp, data.close);
+  return parseYahooHistory(data);
 }

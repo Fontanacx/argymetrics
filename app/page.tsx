@@ -18,6 +18,7 @@ import {
   CryptosSectionSkeleton,
   DashboardIntro,
   FavoritesSection,
+  WhereToBuySection,
   HistoricalComparisonCta,
 } from "@/app/components/dashboard";
 import { TickerSkeleton } from "@/app/components/ui";
@@ -52,6 +53,10 @@ export default function Home() {
 
         <Suspense fallback={<DollarsSectionSkeleton />}>
           <DollarsSection />
+        </Suspense>
+
+        <Suspense fallback={null}>
+          <WhereToBuySection />
         </Suspense>
 
         <Suspense fallback={<BrlWalletsSectionSkeleton />}>

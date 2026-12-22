@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { WalletQuote } from "@/lib/types";
-import { formatARS, formatPercentUnsigned, formatUSDT } from "@/lib/formatters/currency";
+import { formatARS, formatPercentUnsigned, formatUSD, formatUSDT } from "@/lib/formatters/currency";
 import { formatTime } from "@/lib/formatters/date";
 import { parseAmountInput } from "@/lib/formatters/amount";
 import { rankWallets, type AmountUnit, type WalletOperation } from "@/lib/utils/wallet-ranking";
@@ -10,15 +10,21 @@ import AmountInput from "@/app/components/ui/AmountInput";
 import RankingTable from "./RankingTable";
 import ToggleGroup from "@/app/components/ui/ToggleGroup";
 
-const DEFAULT_AMOUNT: Record<AmountUnit, string> = { ars: "100.000", usdt: "100" };
+const DEFAULT_AMOUNT: Record<AmountUnit, string> = { ars: "100.000", usd: "100" };
 
 const RESULT_LABEL: Record<WalletOperation, Record<AmountUnit, string>> = {
-  comprar: { ars: "Recibís", usdt: "Pagás" },
-  vender: { ars: "Necesitás", usdt: "Recibís" },
+  comprar: { ars: "Recibís", usd: "Pagás" },
+  vender: { ars: "Necesitás", usd: "Recibís" },
 };
 
-/** Amount form and wallets sorted from best to worst for that operation. */
-export default function WalletRanking({ wallets }: { wallets: WalletQuote[] }) {
+interface WalletRankingProps {
+  wallets: WalletQuote[];
+  /** USDT instead of regular dollars. */
+  isCrypto: boolean;
+}
+
+/** Amount form and banks or wallets sorted from best to worst for that operation. */
+export default function WalletRanking({ wallets, isCrypto }: WalletRankingProps) {
   const [operation, setOperation] = useState<WalletOperation>("comprar");
   const [unit, setUnit] = useState<AmountUnit>("ars");
   const [text, setText] = useState(DEFAULT_AMOUNT.ars);
@@ -28,8 +34,9 @@ export default function WalletRanking({ wallets }: { wallets: WalletQuote[] }) {
   const best = ranking[0];
   const worst = ranking[ranking.length - 1];
 
-  const formatAmount = unit === "ars" ? formatARS : formatUSDT;
-  const formatResult = unit === "ars" ? formatUSDT : formatARS;
+  const formatDollars = isCrypto ? formatUSDT : formatUSD;
+  const formatAmount = unit === "ars" ? formatARS : formatDollars;
+  const formatResult = unit === "ars" ? formatDollars : formatARS;
   const resultLabel = RESULT_LABEL[operation][unit];
 
   const changeUnit = (next: AmountUnit) => {
@@ -38,13 +45,14 @@ export default function WalletRanking({ wallets }: { wallets: WalletQuote[] }) {
   };
 
   const summary =
-    operation === "comprar"
+    best &&
+    (operation === "comprar"
       ? unit === "ars"
         ? `Con ${formatAmount(amount)} comprás ${formatResult(best.result)}`
         : `Comprar ${formatAmount(amount)} te cuesta ${formatResult(best.result)}`
       : unit === "ars"
         ? `Para recibir ${formatAmount(amount)} vendés ${formatResult(best.result)}`
-        : `Por ${formatAmount(amount)} recibís ${formatResult(best.result)}`;
+        : `Por ${formatAmount(amount)} recibís ${formatResult(best.result)}`);
 
   return (
     <div className="flex flex-col gap-5">
@@ -57,8 +65,8 @@ export default function WalletRanking({ wallets }: { wallets: WalletQuote[] }) {
           value={operation}
           onChange={setOperation}
           options={[
-            { value: "comprar", label: "Comprar USDT" },
-            { value: "vender", label: "Vender USDT" },
+            { value: "comprar", label: "Comprar" },
+            { value: "vender", label: "Vender" },
           ]}
         />
         <AmountInput id="monto" label="Monto" value={text} onChange={setText} />
@@ -68,12 +76,12 @@ export default function WalletRanking({ wallets }: { wallets: WalletQuote[] }) {
           onChange={changeUnit}
           options={[
             { value: "ars", label: "Pesos" },
-            { value: "usdt", label: "USDT" },
+            { value: "usd", label: isCrypto ? "USDT" : "Dólares" },
           ]}
         />
       </div>
 
-      {amount > 0 ? (
+      {amount > 0 && best ? (
         <>
           <div
             role="status"
@@ -86,6 +94,11 @@ export default function WalletRanking({ wallets }: { wallets: WalletQuote[] }) {
             <p className="mt-1 text-lg font-bold" style={{ color: "var(--text-primary)" }}>
               {summary}
             </p>
+            {best.wallet.nota && (
+              <p className="mt-1 text-sm" style={{ color: "var(--text-secondary)" }}>
+                Horario: {best.wallet.nota.toLowerCase()}.
+              </p>
+            )}
             {worst !== best && (
               <p className="mt-1 text-sm" style={{ color: "var(--text-secondary)" }}>
                 {formatResult(worst.loss)} de diferencia con la peor opción ({worst.wallet.nombre}).

@@ -21,6 +21,7 @@ export { default as MarketsSection, MarketsSectionSkeleton } from './MarketsSect
 export { default as CryptosSection, CryptosSectionSkeleton } from './CryptosSection';
 export { default as DashboardIntro } from './DashboardIntro';
 export { default as FavoritesSection } from './FavoritesSection';
+export { default as WhereToBuySection } from './WhereToBuySection';
 export {
   default as HistoricalComparisonSection,
   HistoricalComparisonPageSkeleton,

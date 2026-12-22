@@ -7,7 +7,7 @@ import { formatARS, formatPercentUnsigned, formatRate } from "@/lib/formatters/c
 import { depositInterest } from "@/lib/utils/term-deposit";
 import AmountInput from "@/app/components/ui/AmountInput";
 import ToggleGroup from "@/app/components/ui/ToggleGroup";
-import BankLogo from "./BankLogo";
+import EntityLogo from "@/app/components/ui/EntityLogo";
 
 interface BankRatesProps {
   rates: DepositRate[];
@@ -108,7 +108,7 @@ export default function BankRates({ rates, dollars, inflacion }: BankRatesProps)
               <tr key={entidad} className="border-t" style={{ borderColor: "var(--border-subtle)" }}>
                 <th scope="row" className={`${CELL} text-left font-semibold`} style={{ color: "var(--text-primary)" }}>
                   <span className="flex items-center gap-2.5 sm:gap-3">
-                    <BankLogo logo={logo} entidad={entidad} />
+                    <EntityLogo logo={logo} entidad={entidad} />
                     {entidad}
                   </span>
                 </th>

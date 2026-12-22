@@ -3,6 +3,7 @@ import {
   INDEX_NAMES,
   INTERNATIONAL_STOCK_NAMES,
   INTERNATIONAL_STOCK_TICKERS,
+  MERVAL_SYMBOL,
   STOCK_DISPLAY_SYMBOLS,
   STOCK_NAMES,
   STOCK_TICKERS,
@@ -77,6 +78,7 @@ export const COTIZACIONES: Cotizacion[] = [
     stock(symbol, INTERNATIONAL_STOCK_NAMES[symbol], "Acciones internacionales")
   ),
 
+  index("merval", MERVAL_SYMBOL),
   index("sp-500", "^GSPC"),
   index("nasdaq", "^IXIC"),
   index("dow-jones", "^DJI"),

@@ -46,7 +46,8 @@ function parseYahooChart(payload: unknown): YahooChartResult | null {
     }
   }
 
-  return { meta: parseYahooMeta(first.meta), timestamp, close };
+  const gmtoffset = isRecord(first.meta) ? readFiniteNumber(first.meta, "gmtoffset") : undefined;
+  return { meta: parseYahooMeta(first.meta), timestamp, gmtoffset: gmtoffset ?? 0, close };
 }
 
 /**
@@ -85,20 +86,24 @@ export async function fetchYahooChart(
 }
 
 /**
- * Converts Yahoo Finance's columnar `timestamps[]` + `closes[]` arrays
+ * Converts Yahoo Finance's columnar `timestamp[]` + `close[]` arrays
  * into a standardised `{ fecha: "YYYY-MM-DD", valor: number }[]` array.
+ *
+ * Dates are the exchange's calendar day: an index updated at 22:00 in Buenos
+ * Aires is already "tomorrow" in UTC.
  *
  * Skips null or NaN close values that Yahoo sometimes emits for non-trading days.
  */
-export function parseYahooHistory(
-  timestamps: number[],
-  closes: (number | null)[]
-): { fecha: string; valor: number }[] {
+export function parseYahooHistory({
+  timestamp,
+  close,
+  gmtoffset,
+}: YahooChartResult): { fecha: string; valor: number }[] {
   const history: { fecha: string; valor: number }[] = [];
-  for (let i = 0; i < timestamps.length; i++) {
-    const val = closes[i];
+  for (let i = 0; i < timestamp.length; i++) {
+    const val = close[i];
     if (typeof val === "number" && !isNaN(val)) {
-      const fecha = new Date(timestamps[i] * 1000).toISOString().split("T")[0];
+      const fecha = new Date((timestamp[i] + gmtoffset) * 1000).toISOString().split("T")[0];
       history.push({ fecha, valor: Number(val.toFixed(2)) });
     }
   }

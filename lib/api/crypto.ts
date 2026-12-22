@@ -62,5 +62,5 @@ export async function fetchCryptoHistory(
     return [];
   }
 
-  return parseYahooHistory(data.timestamp, data.close);
+  return parseYahooHistory(data);
 }

@@ -1,12 +1,12 @@
 import type { NextConfig } from "next";
-import { BANK_LOGO_SOURCES } from "./lib/constants/banks";
+import { ENTITY_LOGO_SOURCES } from "./lib/constants/banks";
 
 const nextConfig: NextConfig = {
   // Don't expose the Next.js version in HTTP headers
   poweredByHeader: false,
 
   images: {
-    remotePatterns: BANK_LOGO_SOURCES.map(({ hostname, path }) => ({
+    remotePatterns: ENTITY_LOGO_SOURCES.map(({ hostname, path }) => ({
       protocol: "https" as const,
       hostname,
       pathname: `${path}*`,

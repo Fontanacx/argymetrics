@@ -4,13 +4,15 @@ import { fetchWalletDollars, fetchWalletQuotes } from "@/lib/api/wallets";
 import type { WalletQuote } from "@/lib/types";
 import { rankWallets } from "@/lib/utils/wallet-ranking";
 
-const wallet = (id: string, precioCompra: number, precioVenta: number): WalletQuote => ({
+const wallet = (id: string, precioCompra: number, precioVenta: number | null): WalletQuote => ({
   id,
   nombre: id,
+  logo: null,
   precioCompra,
   precioVenta,
   comisionCompra: 0,
   comisionVenta: 0,
+  nota: null,
   fechaActualizacion: "2026-12-21T21:00:00.000Z",
 });
 
@@ -25,14 +27,14 @@ describe("rankWallets", () => {
     assert.equal(enPesos[0].result, 100);
     assert.equal(enPesos[2].loss, 20); // recibe 80 USDT en vez de 100
 
-    const enUsdt = rankWallets(wallets, "comprar", 10, "usdt");
+    const enUsdt = rankWallets(wallets, "comprar", 10, "usd");
     assert.deepEqual(ids(enUsdt), ["a", "b", "c"]);
     assert.equal(enUsdt[0].result, 16000);
     assert.equal(enUsdt[1].loss, 2000); // paga $ 2.000 de más
   });
 
   test("vender: gana el precio más alto, en pesos o en USDT", () => {
-    const enUsdt = rankWallets(wallets, "vender", 10, "usdt");
+    const enUsdt = rankWallets(wallets, "vender", 10, "usd");
     assert.deepEqual(ids(enUsdt), ["b", "a", "c"]);
     assert.equal(enUsdt[0].result, 16000);
     assert.equal(enUsdt[1].loss, 1000);
@@ -41,6 +43,12 @@ describe("rankWallets", () => {
     assert.deepEqual(ids(enPesos), ["b", "a", "c"]);
     assert.equal(enPesos[0].result, 10);
     assert.equal(enPesos[2].loss, 6); // necesita 16 USDT en vez de 10
+  });
+
+  test("quien no publica precio de venta queda afuera al vender", () => {
+    const rows = [wallet("a", 1600, null), wallet("b", 1700, 1500)];
+    assert.deepEqual(ids(rankWallets(rows, "vender", 10, "usd")), ["b"]);
+    assert.deepEqual(ids(rankWallets(rows, "comprar", 10, "usd")), ["a", "b"]);
   });
 
   test("sin billeteras devuelve una lista vacía", () => {

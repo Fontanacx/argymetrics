@@ -28,7 +28,7 @@ export async function fetchStock(symbol: string, range = "1y"): Promise<StockDat
     high: meta.regularMarketDayHigh ?? price,
     low: meta.regularMarketDayLow ?? price,
     volume: meta.regularMarketVolume ?? 0,
-    history: parseYahooHistory(data.timestamp, data.close),
+    history: parseYahooHistory(data),
     updatedAt: (meta.regularMarketTime !== undefined
       ? new Date(meta.regularMarketTime * 1000)
       : new Date()

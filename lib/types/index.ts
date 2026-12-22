@@ -311,7 +311,6 @@ export interface MarketIndex {
   variation: number | null; // daily % change
   high: number;             // day high
   low: number;              // day low
-  currency: "ARS" | "USD";  // display currency
   history: MarketIndexHistoryEntry[];
   updatedAt: string;        // ISO date string
 }
@@ -493,6 +492,8 @@ export interface YahooChartResult {
   meta: YahooChartMeta;
   /** Unix epoch seconds, one per candle. */
   timestamp: number[];
+  /** Seconds between UTC and the exchange's local time. */
+  gmtoffset: number;
   /** Daily closes aligned with `timestamp` (null on non-trading days). */
   close: (number | null)[];
 }
@@ -514,14 +515,16 @@ export interface CriptoYaQuote {
   time?: number;
 }
 
-/** USDT/ARS quote of a wallet from the user's side, fees included. */
+/** Dollar (oficial, MEP or USDT) quote of a bank or wallet, from the user's side. */
 export interface WalletQuote {
   id: string;
   nombre: string;
-  precioCompra: number;   // ARS the user pays per USDT
-  precioVenta: number;    // ARS the user receives per USDT
-  comisionCompra: number; // % already included in precioCompra
-  comisionVenta: number;  // % already included in precioVenta
+  logo: string | null;
+  precioCompra: number;          // ARS the user pays per dollar
+  precioVenta: number | null;    // ARS the user receives per dollar
+  comisionCompra: number | null; // % already included in precioCompra; null if unknown
+  comisionVenta: number | null;  // % already included in precioVenta; null if unknown
+  nota: string | null;           // opening hours and conditions
   fechaActualizacion: string;
 }
 

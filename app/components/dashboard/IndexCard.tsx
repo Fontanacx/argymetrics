@@ -1,38 +1,18 @@
 import type { MarketIndex } from "@/lib/types";
-import { formatARS } from "@/lib/formatters/currency";
 import { formatRelativeTime, formatDateOnly, formatDateTime } from "@/lib/formatters/date";
+import { formatValueAs } from "@/lib/formatters/value";
 import { DetailLink, VariationBadge } from "@/app/components/ui";
 import FavoriteButton from "@/app/components/favorites/FavoriteButton";
 import { SparklineChart } from "@/app/components/charts";
 import { getCotizacionHref } from "@/lib/constants/cotizaciones";
+import { MERVAL_SYMBOL } from "@/lib/constants/display";
 import { downsample, isStale } from "@/lib/utils/history";
 
-function formatIndexValue(index: MarketIndex): string {
-  if (index.currency === "ARS") {
-    return formatARS(index.value);
-  }
-  return (
-    new Intl.NumberFormat("es-AR", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(index.value) + " pts"
-  );
-}
-
 export default function IndexCard({ index }: { index: MarketIndex }) {
-  const { symbol, name, variation, high, low, history, updatedAt } = index;
+  const { symbol, name, value, variation, high, low, history, updatedAt } = index;
   const href = getCotizacionHref(symbol);
   const trendPositive = variation !== null ? variation >= 0 : true;
 
-  const formattedHigh =
-    index.currency === "ARS"
-      ? formatARS(high)
-      : new Intl.NumberFormat("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(high) + " pts";
-
-  const formattedLow =
-    index.currency === "ARS"
-      ? formatARS(low)
-      : new Intl.NumberFormat("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(low) + " pts";
 
   return (
     <article
@@ -56,11 +36,13 @@ export default function IndexCard({ index }: { index: MarketIndex }) {
           <span
             className="metric-card-subtitle text-xs font-medium truncate w-full"
             style={{ color: "var(--text-muted)" }}
-            title={symbol}
+            title={name}
           >
             {isStale(updatedAt, new Date())
               ? `Sin actualizar desde el ${formatDateOnly(updatedAt.slice(0, 10))}`
-              : symbol}
+              : symbol === MERVAL_SYMBOL
+                ? "BYMA"
+                : symbol}
           </span>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1">
@@ -88,7 +70,7 @@ export default function IndexCard({ index }: { index: MarketIndex }) {
             className="metric-card-value text-xl font-bold tabular-nums tracking-tight"
             style={{ color: "var(--text-primary)" }}
           >
-            {formatIndexValue(index)}
+            {formatValueAs(value, "index")}
           </span>
         </div>
         <div className="metric-card-extra flex flex-col sm:flex-row sm:justify-between items-start sm:items-center text-[10px] mt-1 gap-1.5 sm:gap-2">
@@ -99,7 +81,7 @@ export default function IndexCard({ index }: { index: MarketIndex }) {
                 className="font-semibold"
                 style={{ color: "var(--text-primary)" }}
               >
-                {formattedLow}
+                {formatValueAs(low, "index")}
               </span>
             </span>
             <span className="truncate" style={{ color: "var(--text-muted)" }}>
@@ -108,7 +90,7 @@ export default function IndexCard({ index }: { index: MarketIndex }) {
                 className="font-semibold"
                 style={{ color: "var(--text-primary)" }}
               >
-                {formattedHigh}
+                {formatValueAs(high, "index")}
               </span>
             </span>
           </div>

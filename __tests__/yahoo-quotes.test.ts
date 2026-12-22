@@ -2,6 +2,7 @@ import { afterEach, describe, mock, test } from "node:test";
 import assert from "node:assert/strict";
 import { fetchCommodities } from "@/lib/api/commodities";
 import { fetchCryptos } from "@/lib/api/crypto";
+import { parseYahooHistory } from "@/lib/api/yahoo";
 
 // Respuestas grabadas: ningún test sale a la red.
 function mockYahoo(meta: Record<string, number>, close: (number | null)[]) {
@@ -13,6 +14,15 @@ function mockYahoo(meta: Record<string, number>, close: (number | null)[]) {
 }
 
 afterEach(() => mock.restoreAll());
+
+test("las fechas del histórico son las del mercado, no las de UTC", () => {
+  const timestamp = [Date.parse("2026-12-22T01:51:59Z") / 1000]; // 21/12, 20:51 en Nueva York
+  assert.deepEqual(parseYahooHistory({ meta: {}, timestamp, gmtoffset: -18000, close: [95351.39] }), [
+    { fecha: "2026-12-21", valor: 95351.39 },
+  ]);
+  const seul = [Date.parse("2026-12-22T00:00:00Z") / 1000]; // apertura del 22/12 en Seúl
+  assert.equal(parseYahooHistory({ meta: {}, timestamp: seul, gmtoffset: 32400, close: [1] })[0].fecha, "2026-12-22");
+});
 
 describe("variación diaria de Yahoo", () => {
   test("usa la variación informada y no chartPreviousClose", async () => {

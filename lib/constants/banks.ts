@@ -33,10 +33,10 @@ export const BANK_NAMES: Record<string, string> = {
 };
 
 /**
- * Orígenes permitidos para los logos: los que informa la API de tasas. También
- * los usa `next.config.ts` para el optimizador de imágenes.
+ * Orígenes permitidos para los logos de bancos y billeteras. También los usa
+ * `next.config.ts` para el optimizador de imágenes.
  */
-export const BANK_LOGO_SOURCES = [
+export const ENTITY_LOGO_SOURCES = [
   { hostname: "www.bcra.gob.ar", path: "/archivos/Imagenes/logosbancos/" },
   { hostname: "api.argentinadatos.com", path: "/static/logos/" },
   { hostname: "www.tuplazofijo.com.ar", path: "/img/bancos/" },
