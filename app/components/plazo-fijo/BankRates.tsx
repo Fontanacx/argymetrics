@@ -7,6 +7,7 @@ import { formatARS, formatPercentUnsigned, formatRate } from "@/lib/formatters/c
 import { depositInterest } from "@/lib/utils/term-deposit";
 import AmountInput from "@/app/components/ui/AmountInput";
 import ToggleGroup from "@/app/components/ui/ToggleGroup";
+import BankLogo from "./BankLogo";
 
 interface BankRatesProps {
   rates: DepositRate[];
@@ -38,9 +39,9 @@ export default function BankRates({ rates, dollars, inflacion }: BankRatesProps)
 
   const amount = parseAmountInput(text);
   const banks = rates
-    .flatMap(({ entidad, tnaClientes, tnaNoClientes }) => {
+    .flatMap(({ entidad, logo, tnaClientes, tnaNoClientes }) => {
       const tna = scope === "todos" ? Math.max(tnaClientes ?? 0, tnaNoClientes ?? 0) : tnaNoClientes;
-      return tna ? [{ entidad, tna }] : [];
+      return tna ? [{ entidad, logo, tna }] : [];
     })
     .sort((a, b) => b.tna - a.tna);
   const best = banks[0];
@@ -103,10 +104,13 @@ export default function BankRates({ rates, dollars, inflacion }: BankRatesProps)
             </tr>
           </thead>
           <tbody>
-            {banks.map(({ entidad, tna }) => (
+            {banks.map(({ entidad, logo, tna }) => (
               <tr key={entidad} className="border-t" style={{ borderColor: "var(--border-subtle)" }}>
                 <th scope="row" className={`${CELL} text-left font-semibold`} style={{ color: "var(--text-primary)" }}>
-                  {entidad}
+                  <span className="flex items-center gap-2.5 sm:gap-3">
+                    <BankLogo logo={logo} entidad={entidad} />
+                    {entidad}
+                  </span>
                 </th>
                 <td className={`${CELL} text-right`} style={{ color: "var(--text-primary)" }}>
                   {formatRate(tna * 100)}

@@ -1,8 +1,20 @@
 import type { NextConfig } from "next";
+import { BANK_LOGO_SOURCES } from "./lib/constants/banks";
 
 const nextConfig: NextConfig = {
   // Don't expose the Next.js version in HTTP headers
   poweredByHeader: false,
+
+  images: {
+    remotePatterns: BANK_LOGO_SOURCES.map(({ hostname, path }) => ({
+      protocol: "https" as const,
+      hostname,
+      pathname: `${path}*`,
+      search: "",
+    })),
+    // Bank logos barely change and their servers are slow: keep them 31 days.
+    minimumCacheTTL: 2_678_400,
+  },
 
   async headers() {
     return [

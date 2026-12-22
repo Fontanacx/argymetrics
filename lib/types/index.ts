@@ -537,6 +537,7 @@ export interface PurchasingSeries {
 /** 30-day term deposit rates (TNA as a fraction) of a bank. */
 export interface DepositRate {
   entidad: string;
+  logo: string | null; // https URL from an allowed source
   tnaClientes: number | null;
   tnaNoClientes: number | null; // null: not available to non-customers
 }

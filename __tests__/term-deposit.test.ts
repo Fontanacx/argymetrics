@@ -56,17 +56,21 @@ test("compareReturns omite series sin datos y exige el IPC", () => {
 
 afterEach(() => mock.restoreAll());
 
-test("fetchDepositRates: nombres comerciales y 0 como no disponible", async () => {
+const BCRA = "https://www.bcra.gob.ar/archivos/Imagenes/logosbancos/";
+
+test("fetchDepositRates: nombres, logos permitidos y 0 como no disponible", async () => {
   mock.method(globalThis, "fetch", async () =>
     Response.json([
-      { entidad: "BANCO DE LA NACION ARGENTINA", tnaClientes: 0.2, tnaNoClientes: 0 },
-      { entidad: "Banco Nuevo", tnaClientes: 0.25, tnaNoClientes: 0.24 },
+      { entidad: "BANCO DE LA NACION ARGENTINA", logo: `${BCRA.replace("https", "http")}00011.png`, tnaClientes: 0.2, tnaNoClientes: 0 },
+      { entidad: "Banco Nuevo", logo: "https://otro.example/logo.png", tnaClientes: 0.25, tnaNoClientes: 0.24 },
+      { entidad: "UALA", logo: "https://icons.com.ar/roto.svg", tnaClientes: 0.1, tnaNoClientes: 0.1 },
       { entidad: "Sin tasas", tnaClientes: 0, tnaNoClientes: null },
       { tnaClientes: 0.3 },
     ]),
   );
   assert.deepEqual(await fetchDepositRates(), [
-    { entidad: "Banco Nuevo", tnaClientes: 0.25, tnaNoClientes: 0.24 },
-    { entidad: "Banco Nación", tnaClientes: 0.2, tnaNoClientes: null },
+    { entidad: "Banco Nuevo", logo: null, tnaClientes: 0.25, tnaNoClientes: 0.24 },
+    { entidad: "Banco Nación", logo: `${BCRA}00011.png`, tnaClientes: 0.2, tnaNoClientes: null },
+    { entidad: "Ualá", logo: "https://api.argentinadatos.com/static/logos/uala.png", tnaClientes: 0.1, tnaNoClientes: 0.1 },
   ]);
 });

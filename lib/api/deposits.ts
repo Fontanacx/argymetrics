@@ -5,7 +5,7 @@ import {
   FIRST_COMPARABLE_MONTH,
   REVALIDATE_HISTORICAL,
 } from "@/lib/constants";
-import { BANK_NAMES } from "@/lib/constants/banks";
+import { BANK_LOGO_OVERRIDES, BANK_LOGO_SOURCES, BANK_NAMES } from "@/lib/constants/banks";
 import { buildDepositIndex } from "@/lib/utils/term-deposit";
 import { isRecord, parseRiesgoPaisHistory, readFiniteNumber } from "./guards";
 
@@ -50,6 +50,17 @@ export async function fetchDepositSeries(): Promise<PurchasingSeries | null> {
   };
 }
 
+/**
+ * Logo URL over https, or `null` when it is not from an allowed source: the
+ * image optimizer rejects anything else.
+ */
+function parseLogo(value: unknown): string | null {
+  if (typeof value !== "string" || !URL.canParse(value)) return null;
+  const { hostname, pathname } = new URL(value);
+  const allowed = BANK_LOGO_SOURCES.some((s) => s.hostname === hostname && pathname.startsWith(s.path));
+  return allowed ? `https://${hostname}${pathname}` : null;
+}
+
 /** Current 30-day rates by bank, highest first. */
 export async function fetchDepositRates(): Promise<DepositRate[]> {
   const data = await fetchTasas("plazoFijo");
@@ -62,7 +73,12 @@ export async function fetchDepositRates(): Promise<DepositRate[]> {
     const tnaClientes = readFiniteNumber(item, "tnaClientes") || null;
     const tnaNoClientes = readFiniteNumber(item, "tnaNoClientes") || null;
     if (tnaClientes === null && tnaNoClientes === null) continue;
-    rates.push({ entidad: BANK_NAMES[item.entidad] ?? item.entidad, tnaClientes, tnaNoClientes });
+    rates.push({
+      entidad: BANK_NAMES[item.entidad] ?? item.entidad,
+      logo: parseLogo(BANK_LOGO_OVERRIDES[item.entidad] ?? item.logo),
+      tnaClientes,
+      tnaNoClientes,
+    });
   }
   return rates.sort((a, b) => (b.tnaClientes ?? 0) - (a.tnaClientes ?? 0));
 }
