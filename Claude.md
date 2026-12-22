@@ -133,6 +133,7 @@ app/
     HistorySection.tsx
   (cotizaciones)/[...slug]/  ← every detail page, generated from the COTIZACIONES registry
   insights/         ← /insights page route
+  billeteras/       ← /billeteras page route (wallet ranking by amount)
   comparador/       ← /comparador page route (historical comparison)
   conversor/        ← /conversor page route
   legal/            ← /legal page route

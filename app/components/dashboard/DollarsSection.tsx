@@ -1,4 +1,5 @@
 import { Clock, DollarSign, Wallet } from "lucide-react";
+import Link from "next/link";
 import { fetchDollarsWithHistory, fetchFullDollarHistory } from "@/lib/api/historical";
 import { fetchWalletDollars } from "@/lib/api/wallets";
 import { formatTime } from "@/lib/formatters/date";
@@ -74,7 +75,21 @@ export default async function DollarsSection() {
       </SectionShell>
 
       {enrichedWalletDollars.length > 0 && (
-        <SectionShell id="billeteras" title="Dólares Billeteras Virtuales" icon={Wallet}>
+        <SectionShell
+          id="billeteras"
+          title="Dólares Billeteras Virtuales"
+          icon={Wallet}
+          subtitle="ARS por USDT · Comisión incluida"
+          right={
+            <Link
+              href="/billeteras"
+              className="text-xs font-semibold hover:underline"
+              style={{ color: "var(--color-accent)" }}
+            >
+              ¿Dónde conviene? Ver ranking
+            </Link>
+          }
+        >
           <DollarGrid
             dollars={enrichedWalletDollars}
             histories={Object.fromEntries(

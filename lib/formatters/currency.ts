@@ -77,6 +77,14 @@ export function formatPercentUnsigned(value: number): string {
 }
 
 /**
+ * Formats a USDT amount.
+ * Example: 56.6572 → "56,66 USDT"
+ */
+export function formatUSDT(value: number): string {
+  return `${usdFormatter.format(value).replace(/[\u00A0\u202F]/g, ' ')} USDT`;
+}
+
+/**
  * Formats a spread between buy and sell prices.
  * Example: (1405, 1425) → "$ 20,00"
  */

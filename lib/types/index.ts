@@ -500,8 +500,23 @@ export interface CriptoYaQuote {
   ask: number;
   /** Price at which the exchange buys from the user. */
   bid: number;
+  /** `ask` plus the exchange fee: what the user actually pays. */
+  totalAsk: number;
+  /** `bid` minus the exchange fee: what the user actually receives. */
+  totalBid: number;
   /** Unix epoch seconds of the exchange quote, when provided. */
   time?: number;
+}
+
+/** USDT/ARS quote of a wallet from the user's side, fees included. */
+export interface WalletQuote {
+  id: string;
+  nombre: string;
+  precioCompra: number;   // ARS the user pays per USDT
+  precioVenta: number;    // ARS the user receives per USDT
+  comisionCompra: number; // % already included in precioCompra
+  comisionVenta: number;  // % already included in precioVenta
+  fechaActualizacion: string;
 }
 
 // ---------------------------------------------------------------------------

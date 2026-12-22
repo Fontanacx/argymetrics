@@ -42,6 +42,7 @@
 
 - **Economía real**: salario real contra IPC, actividad económica (EMAE), canasta básica, pobreza e inflación por región, con datos oficiales del INDEC.
 - **Real en billeteras**: cotizaciones PIX de Mercado Pago, Belo, Lemon, AstroPay y otras billeteras, con precio para pagar y para cobrar.
+- **Ranking de billeteras** (`/billeteras`): dónde conviene comprar o vender USDT según el monto, con la comisión de cada billetera incluida.
 - **Otras monedas**: MXN, COP, UYU, PEN, CLP y PYG en el panel principal y en el conversor.
 - **Comparador histórico**: contrasta Dólar Blue, MEP, Riesgo País e Inflación en períodos de 7, 30, 90 días, 1 año o un rango personalizado.
 - **Lectura relativa base 100**: permite comparar tendencias con unidades distintas sin perder los valores nominales.
