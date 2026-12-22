@@ -17,6 +17,7 @@ import {
   CryptosSection,
   CryptosSectionSkeleton,
   DashboardIntro,
+  FavoritesSection,
   HistoricalComparisonCta,
 } from "@/app/components/dashboard";
 import { TickerSkeleton } from "@/app/components/ui";
@@ -44,6 +45,10 @@ export default function Home() {
 
       <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
         <DashboardIntro />
+
+        <Suspense fallback={null}>
+          <FavoritesSection />
+        </Suspense>
 
         <Suspense fallback={<DollarsSectionSkeleton />}>
           <DollarsSection />

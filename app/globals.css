@@ -241,6 +241,15 @@ body {
   transition: border-radius var(--transition-normal);
 }
 
+/* Se decide antes de pintar (script en app/layout.tsx) para que la home no salte. */
+.favorites-section {
+  display: none;
+}
+
+[data-favorites] .favorites-section {
+  display: block;
+}
+
 .metric-card .metric-info-button {
   border-radius: 6px;
   transition: border-radius var(--transition-normal), background var(--transition-fast);

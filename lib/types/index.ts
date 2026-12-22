@@ -245,9 +245,6 @@ export interface IndicatorsPayload {
 // Historical analytics
 // ---------------------------------------------------------------------------
 
-/** Available range presets for historical charts */
-export type HistoryRange = "7d" | "30d" | "90d" | "1y";
-
 /** Entry from the riesgo pais history endpoint */
 export interface RiesgoPaisHistoryEntry {
   fecha: string;
@@ -406,6 +403,15 @@ export interface Cotizacion {
 
 /** Unit used to display a value. */
 export type ValueFormat = "ars" | "usd" | "krw" | "usdMillions" | "percent" | "points" | "index";
+
+/** One line about a cotización, used by the favorites panel. */
+export interface CotizacionSummary {
+  path: string;
+  nombre: string;
+  valor: string; // already formatted
+  variacion: number | null;
+  lowerIsBetter: boolean;
+}
 
 export type CotizacionData =
   | {

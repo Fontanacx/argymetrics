@@ -235,7 +235,7 @@ export default function LegalPage() {
                 >
                   argymetrics-card-layout
                 </code>
-                ) y forma de tarjetas (
+                ), forma de tarjetas (
                 <code
                   className="rounded px-1 py-0.5 text-xs font-mono"
                   style={{
@@ -244,6 +244,16 @@ export default function LegalPage() {
                   }}
                 >
                   argymetrics-card-shape
+                </code>
+                ) y cotizaciones favoritas (
+                <code
+                  className="rounded px-1 py-0.5 text-xs font-mono"
+                  style={{
+                    background: "var(--color-accent-light)",
+                    color: "var(--color-accent)",
+                  }}
+                >
+                  argymetrics-favorites
                 </code>
                 ). Ninguna de estas claves contiene información personal.
               </p>

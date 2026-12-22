@@ -169,6 +169,10 @@ export default function RootLayout({
                   if (cardShape === 'soft' || cardShape === 'round' || cardShape === 'square') {
                     document.documentElement.dataset.cardShape = cardShape;
                   }
+                  var favorites = localStorage.getItem('argymetrics-favorites');
+                  if (favorites && favorites !== '[]') {
+                    document.documentElement.dataset.favorites = '';
+                  }
                 } catch(e) {}
               })();
             `,

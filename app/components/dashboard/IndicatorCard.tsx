@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { SparklineChart } from "@/app/components/charts";
 import { DetailLink } from "@/app/components/ui";
+import FavoriteButton from "@/app/components/favorites/FavoriteButton";
 import { InfoButton } from "@/app/components/modals";
 import { IndicatorDetail } from "@/app/components/modals";
 
@@ -92,6 +93,7 @@ export default function IndicatorCard({
           <p className="text-xs font-medium" style={{ color: "var(--text-muted)" }}>
             {href ? <DetailLink href={href}>{label}</DetailLink> : label}
           </p>
+          {href && <FavoriteButton path={href.slice(1)} nombre={label} />}
           {infoModal && (
             <InfoButton title={infoModal.title}>
               <IndicatorDetail

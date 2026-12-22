@@ -7,6 +7,7 @@ import { formatValueAs } from "@/lib/formatters/value";
 import { getCotizacionTitle } from "@/lib/constants/cotizaciones";
 import { isStale } from "@/lib/utils/history";
 import { VariationBadge } from "@/app/components/ui";
+import FavoriteButton from "@/app/components/favorites/FavoriteButton";
 
 function Value({ label, children }: { label: string; children: string }) {
   return (
@@ -64,12 +65,15 @@ export default function CotizacionHeader({
         Volver al dashboard
       </Link>
 
-      <h1
-        className="text-3xl font-extrabold tracking-tight sm:text-4xl"
-        style={{ color: "var(--text-primary)" }}
-      >
-        {getCotizacionTitle(cotizacion)}
-      </h1>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h1
+          className="text-3xl font-extrabold tracking-tight sm:text-4xl"
+          style={{ color: "var(--text-primary)" }}
+        >
+          {getCotizacionTitle(cotizacion)}
+        </h1>
+        <FavoriteButton path={cotizacion.path} nombre={cotizacion.nombre} showLabel />
+      </div>
 
       {data ? (
         <>

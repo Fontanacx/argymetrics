@@ -2,6 +2,7 @@ import type { MarketIndex } from "@/lib/types";
 import { formatARS } from "@/lib/formatters/currency";
 import { formatRelativeTime, formatDateOnly, formatDateTime } from "@/lib/formatters/date";
 import { DetailLink, VariationBadge } from "@/app/components/ui";
+import FavoriteButton from "@/app/components/favorites/FavoriteButton";
 import { SparklineChart } from "@/app/components/charts";
 import { getCotizacionHref } from "@/lib/constants/cotizaciones";
 import { downsample, isStale } from "@/lib/utils/history";
@@ -62,8 +63,9 @@ export default function IndexCard({ index }: { index: MarketIndex }) {
               : symbol}
           </span>
         </div>
-        <div className="shrink-0">
+        <div className="flex shrink-0 flex-col items-end gap-1">
           <VariationBadge value={variation} />
+          {href && <FavoriteButton path={href.slice(1)} nombre={name} />}
         </div>
       </div>
 

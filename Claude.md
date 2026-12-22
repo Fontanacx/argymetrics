@@ -130,7 +130,7 @@ app/
     insights/       ← InsightsDashboard panel (client)
     DailyInsights.tsx
     CryptoStrip.tsx
-    HistorySection.tsx
+    favorites/      ← Favorite star, panel and localStorage hook (client)
   (cotizaciones)/[...slug]/  ← every detail page, generated from the COTIZACIONES registry
   og/[...slug]/     ← share image (1200×630) of every detail page
   insights/         ← /insights page route

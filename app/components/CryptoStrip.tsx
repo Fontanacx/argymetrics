@@ -1,6 +1,7 @@
 import { TrendingUp, TrendingDown, Coins } from "lucide-react";
 import type { CryptoRate, CryptoHistoryEntry } from "@/lib/types";
 import { DetailLink } from "@/app/components/ui";
+import FavoriteButton from "@/app/components/favorites/FavoriteButton";
 import { SparklineChart } from "@/app/components/charts";
 
 interface CryptoStripProps {
@@ -39,6 +40,7 @@ export default function CryptoStrip({ cryptos, btcHistory, ethHistory }: CryptoS
             <p className="text-xs font-medium uppercase" style={{ color: "var(--text-muted)" }}>
               <DetailLink href="/cripto/bitcoin">Bitcoin (BTC)</DetailLink>
             </p>
+            <FavoriteButton path="cripto/bitcoin" nombre="Bitcoin (BTC)" />
           </div>
           {cryptos?.btc ? (
             <>
@@ -110,6 +112,7 @@ export default function CryptoStrip({ cryptos, btcHistory, ethHistory }: CryptoS
             <p className="text-xs font-medium uppercase" style={{ color: "var(--text-muted)" }}>
               <DetailLink href="/cripto/ethereum">Ethereum (ETH)</DetailLink>
             </p>
+            <FavoriteButton path="cripto/ethereum" nombre="Ethereum (ETH)" />
           </div>
           {cryptos?.eth ? (
             <>

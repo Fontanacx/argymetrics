@@ -1,16 +1,4 @@
-import type { HistoryMetrics, HistoryRange } from "../types";
-
-// ---------------------------------------------------------------------------
-// Range → day count mapping
-// ---------------------------------------------------------------------------
-
-/** Number of calendar days for each range preset */
-export const RANGE_DAYS: Record<HistoryRange, number> = {
-  "7d": 7,
-  "30d": 30,
-  "90d": 90,
-  "1y": 365,
-};
+import type { HistoryMetrics } from "../types";
 
 // ---------------------------------------------------------------------------
 // Metrics computation

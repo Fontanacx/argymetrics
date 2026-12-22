@@ -19,7 +19,7 @@ import {
   formatSemesterPeriod,
   formatTime,
 } from "@/lib/formatters/date";
-import { RANGE_DAYS, computeMetrics } from "@/lib/formatters/metrics";
+import { computeMetrics } from "@/lib/formatters/metrics";
 
 describe("currency", () => {
   test("formatARS usa separadores es-AR y 2 decimales", () => {
@@ -128,10 +128,6 @@ describe("date", () => {
 });
 
 describe("metrics", () => {
-  test("RANGE_DAYS mapea cada rango a su cantidad de días", () => {
-    assert.deepEqual(RANGE_DAYS, { "7d": 7, "30d": 30, "90d": 90, "1y": 365 });
-  });
-
   test("computeMetrics: serie vacía devuelve null", () => {
     assert.equal(computeMetrics([]), null);
   });

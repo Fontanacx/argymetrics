@@ -2,7 +2,7 @@ import type { Cotizacion, CotizacionData } from "@/lib/types";
 import { getCotizacionTitle } from "@/lib/constants/cotizaciones";
 import { formatARS, formatPercent } from "@/lib/formatters/currency";
 import { formatDateTime, formatMonthYear } from "@/lib/formatters/date";
-import { formatValueAs } from "@/lib/formatters/value";
+import { formatCotizacionValue } from "@/lib/formatters/cotizacion";
 import { downsample, lastDays } from "@/lib/utils/history";
 import { buildSparklinePath } from "@/lib/utils/sparkline-path";
 
@@ -10,26 +10,21 @@ const CHART = { width: 1072, height: 170 };
 const GREEN = "#69db7c";
 const RED = "#ff8787";
 
-/** Main figure, its caption and the series to draw. */
+/** Caption of the main figure and the series to draw. */
 function summarize(data: CotizacionData, monthly: boolean) {
   if (data.kind === "dollar") {
     return {
-      value: formatARS(data.venta),
       caption: data.compra > 0 ? `Venta · Compra ${formatARS(data.compra)}` : "Venta",
       values: lastDays(data.history, 91).map((e) => e.venta),
     };
   }
   if (data.kind === "bandas") {
     return {
-      value: `${formatARS(data.piso)} a ${formatARS(data.techo)}`,
       caption: data.mayorista === null ? "Piso y techo" : `Piso y techo · Mayorista ${formatARS(data.mayorista)}`,
       values: lastDays(data.history, 91).flatMap((e) => (e.oficial === undefined ? [] : [e.oficial])),
     };
   }
-  const value =
-    data.format === "krw" ? formatValueAs(data.valor, "krw").replace("₩", "KRW") : formatValueAs(data.valor, data.format);
   return {
-    value,
     caption: "Último valor",
     values: (monthly ? data.history.slice(-24) : lastDays(data.history, 91)).map((e) => e.valor),
   };
@@ -49,7 +44,9 @@ export default function ShareImage({
   logo: string;
 }) {
   const monthly = cotizacion.kind === "inflacion";
-  const { value, caption, values } = summarize(data, monthly);
+  const { caption, values } = summarize(data, monthly);
+  // The bundled font has no won sign.
+  const value = formatCotizacionValue(data).replace("₩", "KRW");
   const path = buildSparklinePath(downsample(values, 120), CHART.width, CHART.height);
   const variacion = data.kind === "bandas" ? null : data.variacion;
   const rises = variacion !== null && variacion > 0;

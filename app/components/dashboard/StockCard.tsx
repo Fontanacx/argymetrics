@@ -2,6 +2,7 @@ import type { StockData } from "@/lib/types";
 import { formatValueAs } from "@/lib/formatters/value";
 import { formatRelativeTime, formatDateTime } from "@/lib/formatters/date";
 import { DetailLink, VariationBadge } from "@/app/components/ui";
+import FavoriteButton from "@/app/components/favorites/FavoriteButton";
 import { SparklineChart } from "@/app/components/charts";
 import { getCotizacionHref } from "@/lib/constants/cotizaciones";
 import { STOCK_DISPLAY_SYMBOLS, getCompanyLogoUrl, getStockCurrency } from "@/lib/constants/display";
@@ -54,8 +55,9 @@ export default function StockCard({ stock }: { stock: StockData }) {
             {name}
           </span>
         </div>
-        <div className="shrink-0">
+        <div className="flex shrink-0 flex-col items-end gap-1">
           <VariationBadge value={variation} />
+          {href && <FavoriteButton path={href.slice(1)} nombre={name} />}
         </div>
       </div>
 

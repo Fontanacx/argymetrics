@@ -46,6 +46,7 @@
 - **Ranking de billeteras** (`/billeteras`): dónde conviene comprar o vender USDT según el monto, con la comisión de cada billetera incluida.
 - **Calculadora de poder adquisitivo** (`/poder-adquisitivo`): actualiza pesos entre dos fechas por inflación y los compara con el dólar blue, oficial y MEP, desde 2017.
 - **Plazo fijo** (`/plazo-fijo`): tasas a 30 días de cada banco y comparación histórica contra el dólar y la inflación.
+- **Favoritos**: marcá con la estrella las cotizaciones que más mirás y aparecen primero en la home. Se guardan en el navegador, sin login.
 - **Otras monedas**: MXN, COP, UYU, PEN, CLP y PYG en el panel principal y en el conversor.
 - **Comparador histórico**: contrasta Dólar Blue, MEP, Riesgo País e Inflación en períodos de 7, 30, 90 días, 1 año o un rango personalizado.
 - **Lectura relativa base 100**: permite comparar tendencias con unidades distintas sin perder los valores nominales.

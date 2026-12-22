@@ -4,6 +4,7 @@ import { formatARS } from "@/lib/formatters/currency";
 import { formatDateOnly } from "@/lib/formatters/date";
 import { BANDAS } from "@/lib/constants/bandas";
 import { DetailLink } from "@/app/components/ui";
+import FavoriteButton from "@/app/components/favorites/FavoriteButton";
 
 interface BandasIndicatorProps {
   bandas: BandaCambiaria;
@@ -46,6 +47,7 @@ export default function BandasIndicator({ bandas, cotizacionActual }: BandasIndi
           <h3 className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
             <DetailLink href="/bandas-cambiarias">Bandas Cambiarias</DetailLink>
           </h3>
+          <FavoriteButton path="bandas-cambiarias" nombre="Bandas Cambiarias" />
         </div>
       </div>
 

@@ -1,5 +1,7 @@
-import type { Cotizacion, CotizacionData, DollarCasa } from "../types";
+import type { Cotizacion, CotizacionData, CotizacionSummary, DollarCasa } from "../types";
 import { getStockCurrency } from "@/lib/constants";
+import { COTIZACIONES } from "@/lib/constants/cotizaciones";
+import { formatCotizacionValue } from "@/lib/formatters/cotizacion";
 import { toBuenosAiresISO } from "@/lib/utils/bandas";
 import { withLatest } from "@/lib/utils/history";
 import { fetchCommodities, fetchCommodityHistory } from "./commodities";
@@ -152,4 +154,23 @@ export async function fetchCotizacionData({ kind, id }: Cotizacion): Promise<Cot
       return { kind: "value", format: "index", valor: value, fecha: updatedAt, variacion: variation, history };
     }
   }
+}
+
+/** Current value of every cotización; the ones without data are omitted. */
+export async function fetchCotizacionSummaries(): Promise<CotizacionSummary[]> {
+  const summaries = await Promise.all(
+    COTIZACIONES.map(async (cotizacion): Promise<CotizacionSummary | null> => {
+      const data = await fetchCotizacionData(cotizacion);
+      return (
+        data && {
+          path: cotizacion.path,
+          nombre: cotizacion.nombre,
+          valor: formatCotizacionValue(data),
+          variacion: data.kind === "bandas" ? null : data.variacion,
+          lowerIsBetter: cotizacion.kind === "riesgo",
+        }
+      );
+    })
+  );
+  return summaries.filter((summary): summary is CotizacionSummary => summary !== null);
 }

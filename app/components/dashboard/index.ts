@@ -20,6 +20,7 @@ export { default as RegionalInflationGrid } from './RegionalInflationGrid';
 export { default as MarketsSection, MarketsSectionSkeleton } from './MarketsSection';
 export { default as CryptosSection, CryptosSectionSkeleton } from './CryptosSection';
 export { default as DashboardIntro } from './DashboardIntro';
+export { default as FavoritesSection } from './FavoritesSection';
 export {
   default as HistoricalComparisonSection,
   HistoricalComparisonPageSkeleton,

@@ -4,6 +4,7 @@ import { CASA_LABELS, WALLET_COLORS } from "@/lib/constants";
 import { INDICATOR_DEFINITIONS } from "@/lib/constants/definitions";
 import { getCotizacionHref } from "@/lib/constants/cotizaciones";
 import { DetailLink, VariationBadge } from "@/app/components/ui";
+import FavoriteButton from "@/app/components/favorites/FavoriteButton";
 import { SparklineChart } from "@/app/components/charts";
 import { InfoButton } from "@/app/components/modals";
 import { IndicatorDetail } from "@/app/components/modals";
@@ -47,6 +48,7 @@ export default function DollarCard({ dollar, fullHistory }: DollarCardProps) {
           >
             {href ? <DetailLink href={href}>{label}</DetailLink> : label}
           </h3>
+          {href && <FavoriteButton path={href.slice(1)} nombre={label} />}
           {!href && (Boolean(fullHistory?.length) || Boolean(definition)) && (
             <InfoButton title={label}>
               <IndicatorDetail

@@ -100,7 +100,6 @@ argymetrics/
 │       ├── insights/                 # InsightsDashboard, BriefingCard, DatePicker, SemaforoCard/Grid, ProfileInsight, ProfileTabs
 │       ├── CryptoStrip.tsx           # BTC/ETH section
 │       ├── DailyInsights.tsx         # Orchestrator for insights page tabs
-│       ├── HistorySection.tsx        # Historical data section
 │       └── ThemeToggle.tsx           # Light/Dark/System theme cycler
 ├── lib/
 │   ├── types/index.ts                # All TypeScript interfaces
