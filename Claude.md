@@ -132,6 +132,7 @@ app/
     CryptoStrip.tsx
     HistorySection.tsx
   (cotizaciones)/[...slug]/  ← every detail page, generated from the COTIZACIONES registry
+  og/[...slug]/     ← share image (1200×630) of every detail page
   insights/         ← /insights page route
   billeteras/       ← /billeteras page route (wallet ranking by amount)
   poder-adquisitivo/ ← /poder-adquisitivo page route (inflation and dollar calculator)

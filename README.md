@@ -58,6 +58,8 @@ Para probar el comparador localmente, iniciá el proyecto con `pnpm dev`, abrí 
 
 Cada cotización e indicador tiene su página con valor actual, gráfico y tabla histórica: `/dolar/blue`, `/euro/oficial`, `/real/blue`, `/riesgo-pais`, `/inflacion`, `/reservas-bcra`, `/bandas-cambiarias`, `/acciones/ggal`, `/cripto/bitcoin`, `/commodities/oro`, `/indices/sp-500`, etc.
 
+Al compartirlas, cada una muestra una imagen propia (`/og/dolar/blue`) con el valor del día y el gráfico de los últimos tres meses.
+
 Todas salen del registro `lib/constants/cotizaciones.ts`: agregar una entrada genera la página, la suma al sitemap y enlaza su tarjeta de la home.
 
 ## Sistema de marca

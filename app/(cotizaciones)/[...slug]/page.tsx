@@ -4,7 +4,8 @@ import { Navbar, Footer } from "@/app/components/layout";
 import { CotizacionDetail } from "@/app/components/cotizacion";
 import { fetchCotizacionData } from "@/lib/api/cotizacion";
 import { COTIZACIONES, getCotizacionByPath, getCotizacionTitle } from "@/lib/constants/cotizaciones";
-import ogImage from "@/logo/og-image-white.png";
+import { todayBuenosAiresISO } from "@/lib/utils/bandas";
+import { buildPageMetadata } from "@/lib/utils/metadata";
 
 /** Every page comes from the COTIZACIONES registry; any other path is a 404. */
 export const dynamicParams = false;
@@ -27,21 +28,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const title = `${heading}: valor, gráfico e histórico — ArgyMetrics`;
   const description = `${heading}: valor actualizado, variación, gráfico interactivo y tabla con los últimos datos.`;
 
-  return {
-    title,
-    description,
-    alternates: { canonical: `/${path}` },
-    openGraph: {
-      title,
-      description,
-      type: "website",
-      locale: "es_AR",
-      siteName: "ArgyMetrics",
-      url: `/${path}`,
-      images: [{ url: ogImage.src, width: ogImage.width, height: ogImage.height, alt: "ArgyMetrics" }],
-    },
-    twitter: { card: "summary_large_image", title, description, images: [ogImage.src] },
-  };
+  // The date in the URL makes social networks fetch a new image every day.
+  const image = `/og/${path}?v=${todayBuenosAiresISO()}`;
+  return buildPageMetadata({ title, description, path: `/${path}`, image });
 }
 
 export default async function CotizacionPage({ params }: PageProps) {
