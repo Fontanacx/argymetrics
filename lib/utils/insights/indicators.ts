@@ -4,6 +4,7 @@ import type { RiesgoPais, InflacionMensual, RiesgoPaisHistoryEntry, CommodityQuo
 import { formatPercent, formatPoints } from "../../formatters/currency";
 import type { InsightCard } from "./types";
 import { buildFallbackCard } from "./helpers";
+import { getRiesgoLevel } from "../riesgo";
 
 
 /**
@@ -24,8 +25,9 @@ export function computeIndicatorInsights(
 
   // Riesgo País
   if (riesgoPais) {
-    const isHigh = riesgoPais.valor > 700;
-    const isMedium = riesgoPais.valor > 400;
+    const nivel = getRiesgoLevel(riesgoPais.valor);
+    const isHigh = nivel === "alto";
+    const isMedium = nivel === "moderado";
     cards.push({
       id: "indicator-riesgo",
       label: "Riesgo País",

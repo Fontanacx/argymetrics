@@ -11,6 +11,7 @@ import type {
   SalarioRealHistoryEntry,
 } from "../types";
 import {
+  API_TIMEOUT_MS,
   INDEC_BASE,
   REVALIDATE_INDEC_MONTHLY,
   REVALIDATE_INDEC_SEMESTER,
@@ -54,7 +55,7 @@ async function fetchIndecRows(
     const res = await fetch(url.toString(), {
       headers: { Authorization: `Bearer ${token}` },
       next: { revalidate },
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(API_TIMEOUT_MS),
     });
 
     if (!res.ok) {

@@ -1,4 +1,5 @@
 import type { BriefingInput, SemaforoItem } from "@/lib/types";
+import { getRiesgoLevel } from "./riesgo";
 
 export function computeSemaforo(data: BriefingInput): SemaforoItem[] {
   const items: SemaforoItem[] = [];
@@ -30,12 +31,13 @@ export function computeSemaforo(data: BriefingInput): SemaforoItem[] {
 
   // 2. Riesgo País
   const rp = data.riesgoPais.value;
+  const nivelRp = getRiesgoLevel(rp);
   let statusRp: "verde" | "amarillo" | "rojo" = "verde";
   let tituloRp = "BAJO";
-  if (rp > 900) {
+  if (nivelRp === "alto") {
     statusRp = "rojo";
     tituloRp = "ALTO";
-  } else if (rp >= 500) {
+  } else if (nivelRp === "moderado") {
     statusRp = "amarillo";
     tituloRp = "MODERADO";
   }

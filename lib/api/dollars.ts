@@ -1,5 +1,6 @@
 import type { DollarRate, DollarCasa, DollarQuote } from "../types";
 import {
+  API_TIMEOUT_MS,
   DOLARAPI_BASE,
   REVALIDATE_DOLLARS,
   DISPLAYED_CASAS,
@@ -18,6 +19,7 @@ async function fetchDolaresList(): Promise<DollarRate[] | null> {
   try {
     const res = await fetch(`${DOLARAPI_BASE}/v1/dolares`, {
       next: { revalidate: REVALIDATE_DOLLARS },
+      signal: AbortSignal.timeout(API_TIMEOUT_MS),
     });
 
     if (!res.ok) {
@@ -38,6 +40,7 @@ async function fetchCotizacion(code: "eur" | "brl"): Promise<DollarQuote | null>
   try {
     const res = await fetch(`${DOLARAPI_BASE}/v1/cotizaciones/${code}`, {
       next: { revalidate: REVALIDATE_DOLLARS },
+      signal: AbortSignal.timeout(API_TIMEOUT_MS),
     });
 
     if (!res.ok) {
@@ -202,6 +205,7 @@ export async function fetchDollar(casa: DollarCasa): Promise<DollarRate | null> 
   try {
     const res = await fetch(`${DOLARAPI_BASE}/v1/dolares/${casa}`, {
       next: { revalidate: REVALIDATE_DOLLARS },
+      signal: AbortSignal.timeout(API_TIMEOUT_MS),
     });
 
     if (!res.ok) return null;

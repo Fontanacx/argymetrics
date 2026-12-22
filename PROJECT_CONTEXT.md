@@ -44,7 +44,7 @@ All fetchers live in `lib/api/`. Components never call external APIs directly.
 
 | Module | Source | Endpoints / Data |
 |---|---|---|
-| `dollars.ts` | DolarAPI (`dolarapi.com`) | `GET /v1/dolares` — all USD rates; `GET /v1/cotizaciones/eur` — Euro oficial. Synthesizes Euro Blue (×1.086), Euro Tarjeta (×1.6) |
+| `dollars.ts` | DolarAPI (`dolarapi.com`) | `GET /v1/dolares` — all USD rates; `GET /v1/cotizaciones/eur` — Euro oficial. Synthesizes Euro/Real Blue and Tarjeta from live crosses |
 | `wallets.ts` | CriptoYa | `GET /usdt/ars` filtered to wallet brokers (astropay, cocos, lemoncash, belo, buenbit) |
 | `brl-wallets.ts` | ComparaPix (`api.comparapix.ar`) | `GET /quotes` — BRL/ARS PIX quotes from Mercado Pago, Belo, Lemon, AstroPay, Fiwind, SatoshiTango, Prex, Decrypto, Cocos, ARQ and Personal Pay |
 | `historical.ts` | ArgentinaDatos (`api.argentinadatos.com`) | `GET /v1/cotizaciones/dolares/{casa}` — full daily price history per dollar type. Also: Real variants via Ámbito scraping |
@@ -59,11 +59,11 @@ All fetchers live in `lib/api/`. Components never call external APIs directly.
 
 ### Synthetic / Computed Data
 
-- **Euro Blue:** Dolar Blue × 1.086 (EUR/USD cross approximation)
-- **Euro Tarjeta:** Euro Oficial × 1.6 (60% tax surcharge)
+- **Euro/Real Blue:** (USD per EUR/BRL, against the mayorista) × dólar blue
+- **Euro/Real Tarjeta:** official rate × live tarjeta/oficial ratio
 - **Real variants:** Fetched from Ámbito (`mercados.ambito.com`)
 - **Daily variation:** `((current.venta - previous.venta) / previous.venta) × 100`
-- **Bandas Cambiarias:** Static BCRA values in `lib/constants/bandas.ts` (manually updated)
+- **Bandas Cambiarias:** official BCRA series, with a local projection as fallback
 
 ### ISR Revalidation
 
@@ -191,9 +191,8 @@ HISTORY_DAYS = 7
 
 | Issue | Detail |
 |---|---|
-| Euro history synthetic | Multiplies Dollar history by fixed 1.086 EUR/USD cross. Can drift from actual rates. |
-| Euro Tarjeta computed | Euro Oficial × 1.6. Actual tax rate may change. |
-| Bandas static | Manually stored in `constants/bandas.ts`. Must be updated when BCRA changes them. |
+| Euro/Real history derived | Built from BCRA daily quotes; Blue variants cross them with that day's dólar blue, Tarjeta ones with that day's tarjeta/oficial ratio. |
+| Bandas fallback | Official BCRA series 1187/1188. `constants/bandas.ts` is only the projection anchor when the API is down. |
 | Yahoo Finance semi-public | Commodity/stock prices rely on Yahoo's chart API. Could block or change without notice. |
 | Inflation lag | INDEC publishes IPC ~6 weeks after month-end. Always 1-2 months behind. |
 | INDEC API BETA + JWT | All INDEC data endpoints require a JWT (`INDEC_API_TOKEN`). The service is BETA and has no SLA; IPC falls back to ArgentinaDatos, the rest of the macro cards hide gracefully. |
@@ -203,7 +202,7 @@ HISTORY_DAYS = 7
 | Riesgo País weekends | Only updates on business days. Weekends show last trading day's value. |
 | No error boundaries | Fallback values used, but no dedicated error UI components. |
 | Single locale | UI only in Spanish (es-AR). |
-| No automated tests | No test suite. |
+| Tests | `node:test` over pure logic and mocked API payloads; no component or end-to-end tests. |
 | Wallet history synthetic | Virtual wallet dollars use generic cripto dollar history for sparklines (no native wallet history API). |
 
 ---

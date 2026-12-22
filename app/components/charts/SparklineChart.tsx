@@ -61,12 +61,20 @@ export default function SparklineChart({
   return (
     <>
       <div 
+        role="button"
+        tabIndex={0}
+        aria-label={`${label}: ver gráfico detallado`}
         onClick={() => setModalOpen(true)}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          e.preventDefault();
+          setModalOpen(true);
+        }}
         className="cursor-pointer transition-opacity hover:opacity-80 mt-2"
         title="Ver gráfico detallado"
       >
         <ResponsiveContainer width="100%" height={40}>
-          <LineChart data={data}>
+          <LineChart data={data} accessibilityLayer={false}>
             <YAxis domain={["dataMin", "dataMax"]} hide />
             <Line
               type="monotone"

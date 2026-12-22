@@ -95,9 +95,22 @@ describe("computeDollarInsights", () => {
     ]);
     assert.equal(byId(cards, "dollar-stable").value, CASA_LABELS.oficial);
     assert.equal(byId(cards, "dollar-cheapest").value, CASA_LABELS.oficial);
-    assert.equal(byId(cards, "dollar-cheapest").subtitle, "Compra: $ 1.290,00");
+    assert.equal(byId(cards, "dollar-cheapest").subtitle, "Pagás $ 1.300,00 por dólar");
     assert.equal(byId(cards, "dollar-expensive").value, CASA_LABELS.blue);
-    assert.equal(byId(cards, "dollar-expensive").subtitle, "Venta: $ 1.430,00");
+    assert.equal(byId(cards, "dollar-expensive").subtitle, "Te pagan $ 1.390,00 por dólar");
+  });
+
+  test("compara solo dólares que se pueden comprar y vender", () => {
+    const cards = computeDollarInsights([
+      makeDollar("mayorista", 1200, 1210, 0),
+      makeDollar("real", 287, 288, 0),
+      makeDollar("tarjeta", 2080, 2150, 0),
+      makeDollar("euro", 1730, 1744, 0),
+      makeDollar("bolsa", 1657, 1672, 0),
+      makeDollar("oficial", 1605, 1655, 0),
+    ]);
+    assert.equal(byId(cards, "dollar-cheapest").value, CASA_LABELS.oficial);
+    assert.equal(byId(cards, "dollar-expensive").value, CASA_LABELS.bolsa);
   });
 
   test("la sparkline se limita a los últimos 7 puntos", () => {
@@ -159,11 +172,11 @@ describe("computeIndicatorInsights", () => {
     ]);
   });
 
-  test("riesgo país: umbrales 400 y 700", () => {
+  test("riesgo país: usa los umbrales de getRiesgoLevel", () => {
     const at = (valor: number) => byId(computeIndicatorInsights({ fecha: "2026-03-16", valor }, null, []), "indicator-riesgo");
-    assert.equal(at(399).sentiment, "positive");
-    assert.equal(at(401).sentiment, "neutral");
-    assert.equal(at(701).sentiment, "negative");
+    assert.equal(at(499).sentiment, "positive");
+    assert.equal(at(785).sentiment, "neutral");
+    assert.equal(at(901).sentiment, "negative");
     assert.equal(at(574).value, "574 pts");
     assert.equal(at(574).size, "featured");
   });

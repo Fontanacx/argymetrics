@@ -28,7 +28,7 @@ export function MarketsSectionSkeleton() {
         id="indices"
         title="Índices Bursátiles"
         icon={BarChart3}
-        subtitle="Merval · S&P 500 · Nasdaq · Dow Jones"
+        subtitle="S&P 500 · Nasdaq · Dow Jones"
       >
         <IndexGridSkeleton />
       </SectionShell>
@@ -72,7 +72,7 @@ export default async function MarketsSection() {
         id="indices"
         title="Índices Bursátiles"
         icon={BarChart3}
-        subtitle="Merval · S&P 500 · Nasdaq · Dow Jones"
+        subtitle="S&P 500 · Nasdaq · Dow Jones"
       >
         <IndexGrid indices={indices} />
       </SectionShell>

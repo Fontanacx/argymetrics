@@ -1,5 +1,6 @@
 import type { BriefingInput } from "@/lib/types";
 import { formatARS, formatPercent } from "@/lib/formatters/currency";
+import { getRiesgoLevel } from "@/lib/utils/riesgo";
 import { CheckCircle2, AlertTriangle, TrendingUp, Lightbulb } from "lucide-react";
 
 interface ProfileInsightProps {
@@ -60,18 +61,19 @@ export function ProfileInsight({ profile, data }: ProfileInsightProps) {
   if (profile === "ahorrista") {
     const brecha = data.brechaBlueOficial;
     const rp = data.riesgoPais.value;
+    const nivelRp = getRiesgoLevel(rp);
 
     let message = "";
     let icon = null;
     let color = "";
     let sentiment: "positive" | "negative" | "neutral" = "neutral";
 
-    if (brecha < 5 && rp < 700) {
+    if (brecha < 5 && nivelRp === "bajo") {
       message = "Momento tranquilo. La brecha está calma y el riesgo país controlado.";
       icon = <CheckCircle2 size={18} />;
       color = "var(--color-positive)";
       sentiment = "positive";
-    } else if (rp > 900 || brecha > 15) {
+    } else if (nivelRp === "alto" || brecha > 15) {
       message = "Señales de tensión. Mejor mantener posiciones y no tomar decisiones apresuradas.";
       icon = <AlertTriangle size={18} />;
       color = "var(--color-negative)";

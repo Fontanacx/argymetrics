@@ -1,11 +1,17 @@
 // Insights de cotizaciones del dólar.
 
-import type { DollarWithHistory } from "../../types";
+import type { DollarCasa, DollarWithHistory } from "../../types";
 import { formatARS, formatPercent } from "../../formatters/currency";
 import { CASA_LABELS } from "@/lib/constants";
 import type { InsightCard } from "./types";
 import { buildFallbackCard } from "./helpers";
 
+
+/**
+ * Dólares que una persona puede comprar y vender. Quedan afuera euros y reales
+ * (no son comparables), el mayorista y el tarjeta (solo sirve para consumos).
+ */
+const TRADABLE_CASAS: DollarCasa[] = ["oficial", "blue", "bolsa", "contadoconliqui", "cripto"];
 
 /**
  * Computes insight cards from dollar exchange rate data.
@@ -106,30 +112,32 @@ export function computeDollarInsights(dollars: DollarWithHistory[]): InsightCard
     });
   }
 
-  // Cheapest to buy
-  const withBuy = dollars.filter((d) => d.rate.compra > 0);
+  const tradable = dollars.filter((d) => TRADABLE_CASAS.includes(d.rate.casa));
+
+  // Cheapest to buy: the user pays the selling price (venta).
+  const withBuy = tradable.filter((d) => d.rate.venta > 0);
   if (withBuy.length > 0) {
-    const cheapest = [...withBuy].sort((a, b) => a.rate.compra - b.rate.compra)[0];
+    const cheapest = [...withBuy].sort((a, b) => a.rate.venta - b.rate.venta)[0];
     cards.push({
       id: "dollar-cheapest",
-      label: "Más barato para la compra",
+      label: "Dólar más barato para comprar",
       value: CASA_LABELS[cheapest.rate.casa] ?? cheapest.rate.nombre,
-      subtitle: `Compra: ${formatARS(cheapest.rate.compra)}`,
+      subtitle: `Pagás ${formatARS(cheapest.rate.venta)} por dólar`,
       sentiment: "positive",
       size: "normal",
     });
   }
 
-  // Most expensive to sell
-  const withSell = dollars.filter((d) => d.rate.venta > 0);
+  // Best to sell: the user receives the buying price (compra).
+  const withSell = tradable.filter((d) => d.rate.compra > 0);
   if (withSell.length > 0) {
-    const expensive = [...withSell].sort((a, b) => b.rate.venta - a.rate.venta)[0];
+    const expensive = [...withSell].sort((a, b) => b.rate.compra - a.rate.compra)[0];
     cards.push({
       id: "dollar-expensive",
-      label: "Más caro para la venta",
+      label: "Dólar mejor pago para vender",
       value: CASA_LABELS[expensive.rate.casa] ?? expensive.rate.nombre,
-      subtitle: `Venta: ${formatARS(expensive.rate.venta)}`,
-      sentiment: "negative",
+      subtitle: `Te pagan ${formatARS(expensive.rate.compra)} por dólar`,
+      sentiment: "positive",
       size: "normal",
     });
   }

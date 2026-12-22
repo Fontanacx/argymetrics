@@ -7,6 +7,7 @@ import type {
   RiesgoPaisHistoryEntry,
 } from "../types";
 import {
+  API_TIMEOUT_MS,
   ARGENTINADATOS_BASE,
   BCRA_BASE,
   REVALIDATE_HISTORICAL,
@@ -39,7 +40,7 @@ async function fetchArgentinaDatosHistory(
   try {
     const res = await fetch(
       `${ARGENTINADATOS_BASE}/v1/cotizaciones/dolares/${endpointCasa}`,
-      { next: { revalidate: REVALIDATE_HISTORICAL } }
+      { next: { revalidate: REVALIDATE_HISTORICAL }, signal: AbortSignal.timeout(API_TIMEOUT_MS) }
     );
 
     if (!res.ok) {
@@ -82,7 +83,7 @@ async function fetchBcraFxHistory(
 
     const res = await fetch(
       `${BCRA_BASE}/estadisticascambiarias/v1.0/Cotizaciones/${code}?fechadesde=${desde}&fechahasta=${hasta}&limit=1000`,
-      { next: { revalidate: REVALIDATE_HISTORICAL } }
+      { next: { revalidate: REVALIDATE_HISTORICAL }, signal: AbortSignal.timeout(API_TIMEOUT_MS) }
     );
 
     if (!res.ok) {
@@ -419,7 +420,7 @@ export async function fetchRiesgoPaisHistory(
   try {
     const res = await fetch(
       `${ARGENTINADATOS_BASE}/v1/finanzas/indices/riesgo-pais`,
-      { next: { revalidate: REVALIDATE_HISTORICAL } }
+      { next: { revalidate: REVALIDATE_HISTORICAL }, signal: AbortSignal.timeout(API_TIMEOUT_MS) }
     );
 
     if (!res.ok) {

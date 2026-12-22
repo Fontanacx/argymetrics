@@ -3,6 +3,7 @@
 // ---------------------------------------------------------------------------
 
 import type { YahooChartMeta, YahooChartResult } from "../types";
+import { API_TIMEOUT_MS } from "@/lib/constants";
 import { isFiniteNumber, isRecord, readFiniteNumber } from "./guards";
 
 function parseYahooMeta(value: unknown): YahooChartMeta {
@@ -60,6 +61,7 @@ export async function fetchYahooChart(
   try {
     const res = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?interval=1d&range=${range}`, {
       next: { revalidate },
+      signal: AbortSignal.timeout(API_TIMEOUT_MS),
       headers: {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
       },

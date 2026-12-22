@@ -304,12 +304,12 @@ export interface StockHistoryEntry {
 }
 
 // ---------------------------------------------------------------------------
-// Market Indices (Merval, S&P 500, Nasdaq, Dow Jones)
+// Market Indices (S&P 500, Nasdaq, Dow Jones)
 // ---------------------------------------------------------------------------
 
 export interface MarketIndex {
-  symbol: string;           // e.g. "^MERV"
-  name: string;             // e.g. "S&P Merval"
+  symbol: string;           // e.g. "^GSPC"
+  name: string;             // e.g. "S&P 500"
   value: number;            // current index value in points
   variation: number | null; // daily % change
   high: number;             // day high

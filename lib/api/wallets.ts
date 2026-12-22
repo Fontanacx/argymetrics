@@ -1,5 +1,5 @@
 import type { CriptoYaQuote, DollarWithHistory, DollarRate, DollarCasa } from "../types";
-import { CRIPTOYA_BASE, REVALIDATE_WALLETS } from "@/lib/constants";
+import { API_TIMEOUT_MS, CRIPTOYA_BASE, REVALIDATE_WALLETS } from "@/lib/constants";
 import { isFiniteNumber, isRecord, readFiniteNumber } from "./guards";
 
 const WALLETS_INFO: { key: string; nombre: string; casa: DollarCasa }[] = [
@@ -28,6 +28,7 @@ export async function fetchWalletDollars(): Promise<DollarWithHistory[]> {
   try {
     const res = await fetch(`${CRIPTOYA_BASE}/usdt/ars`, {
       next: { revalidate: REVALIDATE_WALLETS },
+      signal: AbortSignal.timeout(API_TIMEOUT_MS),
     });
 
     if (!res.ok) {

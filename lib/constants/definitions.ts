@@ -194,11 +194,6 @@ export const INDICATOR_DEFINITIONS: Record<string, string> = {
     "Mercado Libre (MELI) es la empresa de tecnología más valiosa de América Latina, líder en comercio electrónico y fintech. Opera el marketplace más grande de la región y su ecosistema de pagos Mercado Pago, siendo un referente del sector tech argentino a nivel global.",
 
   // Market Indices
-  "^merv":
-    "El S&P Merval es el principal índice bursátil de Argentina, calculado por BYMA (Bolsas y Mercados Argentinos). " +
-    "Agrupa a las empresas líderes del mercado local ponderadas por capitalización y liquidez. " +
-    "Es el termómetro de referencia del mercado accionario argentino y refleja la confianza de los inversores en la economía del país.",
-
   "^gspc":
     "El S&P 500 es el índice bursátil más importante del mundo, compuesto por las 500 empresas de mayor capitalización " +
     "listadas en las bolsas de Estados Unidos. Es considerado el mejor indicador individual del mercado de renta variable " +

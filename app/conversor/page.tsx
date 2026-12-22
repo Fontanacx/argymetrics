@@ -33,7 +33,7 @@ export default async function ConversorPage() {
     <div className="flex min-h-screen flex-col" style={{ background: "var(--bg-primary)" }}>
       <Navbar />
 
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
+      <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
         <div className="mb-8">
           <SectionHeader title="Conversor de Divisas" icon={ArrowLeftRight} />
         </div>

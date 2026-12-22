@@ -33,7 +33,7 @@
 | Commodities (Oro, Brent, Gas Natural) | Yahoo Finance | 5 min (cotizacion) / 1 h (historial) |
 | Acciones Argentinas (11 empresas BYMA) | Yahoo Finance | 5 min |
 | Acciones Internacionales (7 empresas NASDAQ/KRX) | Yahoo Finance | 5 min |
-| Indices (Merval, S&P 500, Nasdaq, Dow Jones) | Yahoo Finance | 5 min |
+| Indices (S&P 500, Nasdaq, Dow Jones) | Yahoo Finance | 5 min |
 | Billeteras Virtuales (AstroPay, Lemon, Belo, Ripio, Fiwind, etc.) | CriptoYa | 1 min |
 | Monedas LATAM (MXN, COP, UYU, PEN, CLP, PYG) | DolarAPI / ER-API | 1 min |
 | Series historicas (comparador, dolar, riesgo pais, inflacion) | ArgentinaDatos | 1 h |
@@ -54,7 +54,7 @@ Para probar el comparador localmente, iniciá el proyecto con `pnpm dev`, abrí 
 
 ### Páginas de detalle
 
-Cada cotización e indicador tiene su página con valor actual, gráfico y tabla histórica: `/dolar/blue`, `/euro/oficial`, `/real/blue`, `/riesgo-pais`, `/inflacion`, `/reservas-bcra`, `/bandas-cambiarias`, `/acciones/ggal`, `/cripto/bitcoin`, `/commodities/oro`, `/indices/merval`, etc.
+Cada cotización e indicador tiene su página con valor actual, gráfico y tabla histórica: `/dolar/blue`, `/euro/oficial`, `/real/blue`, `/riesgo-pais`, `/inflacion`, `/reservas-bcra`, `/bandas-cambiarias`, `/acciones/ggal`, `/cripto/bitcoin`, `/commodities/oro`, `/indices/sp-500`, etc.
 
 Todas salen del registro `lib/constants/cotizaciones.ts`: agregar una entrada genera la página, la suma al sitemap y enlaza su tarjeta de la home.
 

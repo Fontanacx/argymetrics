@@ -77,7 +77,6 @@ export const COTIZACIONES: Cotizacion[] = [
     stock(symbol, INTERNATIONAL_STOCK_NAMES[symbol], "Acciones internacionales")
   ),
 
-  index("merval", "^MERV"),
   index("sp-500", "^GSPC"),
   index("nasdaq", "^IXIC"),
   index("dow-jones", "^DJI"),

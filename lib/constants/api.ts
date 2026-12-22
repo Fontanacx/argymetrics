@@ -2,6 +2,10 @@ export const DOLARAPI_BASE = "https://dolarapi.com";
 export const ARGENTINADATOS_BASE = "https://api.argentinadatos.com";
 export const AMBITO_BASE = "https://mercados.ambito.com";
 export const CRIPTOYA_BASE = "https://criptoya.com/api";
+
+/** Tiempo máximo de espera por fuente: una API colgada no debe frenar su sección. */
+export const API_TIMEOUT_MS = 8000;
+
 export const REVALIDATE_DOLLARS = 60;
 export const REVALIDATE_RIESGO_PAIS = 120;
 export const REVALIDATE_CRYPTO = 60;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useRef, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { ArrowDownUp, ChevronDown } from "lucide-react";
 import type {
   BrlWalletRate,
@@ -21,106 +21,50 @@ interface CurrencyConverterProps {
   brlWallets: BrlWalletRate[];
 }
 
-interface SelectOption {
-  value: string;
+interface OptionGroup {
   label: string;
-  flag: string;
-  /** When true, renders as a non-interactive section heading, not a button */
-  divider?: boolean;
+  options: { value: string; label: string }[];
 }
 
-interface CustomSelectProps {
+interface CurrencySelectProps {
   value: string;
   onChange: (val: string) => void;
-  options: SelectOption[];
+  groups: OptionGroup[];
 }
 
 // ---------------------------------------------------------------------------
-// CustomSelect — supports optional divider entries between option groups
+// CurrencySelect — native select: keyboard, screen readers and mobile pickers
 // ---------------------------------------------------------------------------
 
-function CustomSelect({ value, onChange, options }: CustomSelectProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  // Ignore divider entries when looking up the selected label
-  const selectedOption = options.find((o) => o.value === value && !o.divider);
-
+function CurrencySelect({ value, onChange, groups }: CurrencySelectProps) {
   return (
-    <div className="relative" ref={containerRef}>
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 pr-2 text-sm font-bold tracking-wide uppercase outline-none focus:ring-0 transition-opacity hover:opacity-80"
-        style={{ color: "var(--text-primary)" }}
-        type="button"
-      >
-        <span className="text-xl leading-none">{selectedOption?.flag || "🇺🇸"}</span>
-        <span>{selectedOption?.label || "Select"}</span>
+    <div className="flex items-center gap-2">
+      <span className="text-xl leading-none" aria-hidden="true">{getFlag(value)}</span>
+      <div className="relative">
+        <select
+          aria-label="Moneda"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="cursor-pointer appearance-none rounded-md bg-transparent py-1 pl-1 pr-7 text-sm font-bold uppercase tracking-wide transition-opacity hover:opacity-80"
+          style={{ color: "var(--text-primary)" }}
+        >
+          {groups.map((group) => (
+            <optgroup key={group.label} label={group.label} style={{ background: "var(--bg-card)" }}>
+              {group.options.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
         <ChevronDown
+          aria-hidden="true"
           size={14}
-          className={`transition-transform duration-200 mt-[1px] ${isOpen ? "rotate-180" : ""}`}
+          className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2"
           style={{ color: "var(--text-muted)" }}
         />
-      </button>
-
-      {isOpen && (
-        <div
-          className="absolute left-0 top-full z-50 mt-3 max-h-64 min-w-[220px] overflow-y-auto rounded-xl border p-1 shadow-2xl"
-          style={{
-            background: "var(--bg-card)",
-            borderColor: "var(--border-subtle)",
-            boxShadow: "0px 10px 30px rgba(0,0,0,0.5)",
-          }}
-        >
-          <div className="flex flex-col gap-1">
-            {options.map((opt, idx) =>
-              opt.divider ? (
-                // Section heading — non-interactive
-                <div
-                  key={`divider-${idx}`}
-                  className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest"
-                  style={{ color: "var(--text-muted)" }}
-                >
-                  {opt.label}
-                </div>
-              ) : (
-                <button
-                  key={opt.value}
-                  onClick={() => {
-                    onChange(opt.value);
-                    setIsOpen(false);
-                  }}
-                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors"
-                  style={{
-                    background: value === opt.value ? "var(--bg-primary)" : "transparent",
-                    color: value === opt.value ? "var(--text-primary)" : "var(--text-secondary)",
-                  }}
-                  onMouseEnter={(e) => {
-                    if (value !== opt.value) e.currentTarget.style.background = "var(--border-subtle)";
-                  }}
-                  onMouseLeave={(e) => {
-                    if (value !== opt.value) e.currentTarget.style.background = "transparent";
-                  }}
-                  type="button"
-                >
-                  <span className="text-xl leading-none">{opt.flag}</span>
-                  <span className="font-semibold">{opt.label}</span>
-                </button>
-              )
-            )}
-          </div>
-        </div>
-      )}
+      </div>
     </div>
   );
 }
@@ -201,67 +145,32 @@ export default function CurrencyConverter({
     null;
 
   // ---------------------------------------------------------------------------
-  // Build dropdown options: existing dollars + LATAM section divider + LATAM rates
+  // Currency options, grouped
   // ---------------------------------------------------------------------------
-  const selectOptions = useMemo<SelectOption[]>(() => {
-    const groups: SelectOption[] = [];
+  const currencyGroups = useMemo<OptionGroup[]>(() => {
+    const dollarOptions = (matches: (casa: string) => boolean) =>
+      dollars
+        .filter((d) => matches(d.rate.casa))
+        .map((d) => ({ value: d.rate.casa, label: CASA_LABELS[d.rate.casa] || d.rate.nombre }));
 
-    const addGroup = (label: string, options: SelectOption[]) => {
-      if (options.length === 0) return;
-      groups.push({
-        value: `__divider_${label}`,
-        label,
-        flag: "",
-        divider: true,
-      });
-      groups.push(...options);
-    };
-
-    const usdOptions: SelectOption[] = dollars
-      .filter(
-        (d) =>
-          !d.rate.casa.includes("euro") && !d.rate.casa.includes("real")
-      )
-      .map((d) => ({
-        value: d.rate.casa,
-        label: CASA_LABELS[d.rate.casa] || d.rate.nombre,
-        flag: getFlag(d.rate.casa),
-      }));
-
-    const euroOptions: SelectOption[] = dollars
-      .filter((d) => d.rate.casa.includes("euro"))
-      .map((d) => ({
-        value: d.rate.casa,
-        label: CASA_LABELS[d.rate.casa] || d.rate.nombre,
-        flag: getFlag(d.rate.casa),
-      }));
-
-    const realOptions: SelectOption[] = dollars
-      .filter((d) => d.rate.casa.includes("real"))
-      .map((d) => ({
-        value: d.rate.casa,
-        label: CASA_LABELS[d.rate.casa] || d.rate.nombre,
-        flag: getFlag(d.rate.casa),
-      }));
-
-    const brlWalletOptions: SelectOption[] = brlWallets.map((wallet) => ({
-      value: `real-${wallet.id}`,
-      label: `Real ${wallet.nombre}`,
-      flag: "🇧🇷",
-    }));
-
-    const latamOptions: SelectOption[] = latamCurrencies.map((l) => ({
-      value: l.moneda,
-      label: LATAM_LABELS[l.moneda] || l.nombre,
-      flag: LATAM_FLAGS[l.moneda] || "",
-    }));
-
-    addGroup("Dólares", usdOptions);
-    addGroup("Euros", euroOptions);
-    addGroup("Reales", [...realOptions, ...brlWalletOptions]);
-    addGroup("Otras monedas", latamOptions);
-
-    return groups;
+    return [
+      {
+        label: "Dólares",
+        options: dollarOptions((casa) => !casa.includes("euro") && !casa.includes("real")),
+      },
+      { label: "Euros", options: dollarOptions((casa) => casa.includes("euro")) },
+      {
+        label: "Reales",
+        options: [
+          ...dollarOptions((casa) => casa.includes("real")),
+          ...brlWallets.map((w) => ({ value: `real-${w.id}`, label: `Real ${w.nombre}` })),
+        ],
+      },
+      {
+        label: "Otras monedas",
+        options: latamCurrencies.map((l) => ({ value: l.moneda, label: LATAM_LABELS[l.moneda] || l.nombre })),
+      },
+    ].filter((group) => group.options.length > 0);
   }, [dollars, latamCurrencies, brlWallets]);
 
   // ---------------------------------------------------------------------------
@@ -314,6 +223,8 @@ export default function CurrencyConverter({
       <div className="mb-8 flex items-center justify-between">
         <div className="flex gap-4 border-b pb-2" style={{ borderColor: "var(--border-subtle)" }}>
           <button
+            type="button"
+            aria-pressed={mode === "venta"}
             onClick={() => setMode("venta")}
             className="text-sm font-bold tracking-wide transition-colors hover:opacity-80"
             style={
@@ -330,6 +241,8 @@ export default function CurrencyConverter({
             VENTA
           </button>
           <button
+            type="button"
+            aria-pressed={mode === "compra"}
             onClick={() => setMode("compra")}
             className="text-sm font-bold tracking-wide transition-colors hover:opacity-80"
             style={
@@ -361,10 +274,10 @@ export default function CurrencyConverter({
                 <span className="text-sm font-bold tracking-wide">ARS</span>
               </>
             ) : (
-              <CustomSelect
+              <CurrencySelect
                 value={selectedCurrency}
                 onChange={setSelectedCurrency}
-                options={selectOptions}
+                groups={currencyGroups}
               />
             )}
           </div>
@@ -378,6 +291,7 @@ export default function CurrencyConverter({
             <input
               type="text"
               inputMode="decimal"
+              aria-label={isPesosTop ? "Monto en pesos" : `Monto en ${getCurrencyLabel(selectedCurrency)}`}
               placeholder="0"
               value={amount}
               onChange={handleAmountChange}
@@ -415,10 +329,10 @@ export default function CurrencyConverter({
                 <span className="text-sm font-bold tracking-wide">ARS</span>
               </>
             ) : (
-              <CustomSelect
+              <CurrencySelect
                 value={selectedCurrency}
                 onChange={setSelectedCurrency}
-                options={selectOptions}
+                groups={currencyGroups}
               />
             )}
           </div>

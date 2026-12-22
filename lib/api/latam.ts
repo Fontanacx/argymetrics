@@ -1,4 +1,4 @@
-import { DOLARAPI_BASE, REVALIDATE_DOLLARS } from "@/lib/constants";
+import { API_TIMEOUT_MS, DOLARAPI_BASE, REVALIDATE_DOLLARS } from "@/lib/constants";
 import type { LatamCurrencyRate } from "@/lib/types";
 import { computeLatamRates, type LatamSources } from "@/lib/utils/latam";
 import { isFiniteNumber, isRecord, parseRegionalQuote, parseRegionalQuotes } from "./guards";
@@ -14,7 +14,7 @@ async function fetchSource(url: string): Promise<unknown> {
   try {
     const res = await fetch(url, {
       next: { revalidate: REVALIDATE_DOLLARS },
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(API_TIMEOUT_MS),
     });
     if (!res.ok) {
       console.error(`[fetchLatamCurrencies] ${url}: HTTP ${res.status}`);

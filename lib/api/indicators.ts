@@ -8,6 +8,7 @@ import type {
   ReservasHistoryEntry,
 } from "../types";
 import {
+  API_TIMEOUT_MS,
   AMBITO_BASE,
   ARGENTINADATOS_BASE,
   BCRA_BASE,
@@ -51,6 +52,7 @@ async function fetchRiesgoPaisAmbito(): Promise<RiesgoPais | null> {
   try {
     const res = await fetch(`${AMBITO_BASE}/riesgopais/variacion`, {
       next: { revalidate: REVALIDATE_RIESGO_PAIS },
+      signal: AbortSignal.timeout(API_TIMEOUT_MS),
       headers: { "User-Agent": "Mozilla/5.0 (compatible; ArgyMetrics/1.0)" },
     });
 
@@ -106,7 +108,7 @@ async function fetchRiesgoPaisArgentinaDatos(): Promise<RiesgoPais | null> {
   try {
     const res = await fetch(
       `${ARGENTINADATOS_BASE}/v1/finanzas/indices/riesgo-pais/ultimo`,
-      { next: { revalidate: REVALIDATE_RIESGO_PAIS } }
+      { next: { revalidate: REVALIDATE_RIESGO_PAIS }, signal: AbortSignal.timeout(API_TIMEOUT_MS) }
     );
 
     if (!res.ok) {
@@ -162,7 +164,7 @@ async function fetchInflacionArgentinaDatos(): Promise<InflacionMensual | null> 
   try {
     const res = await fetch(
       `${ARGENTINADATOS_BASE}/v1/finanzas/indices/inflacion`,
-      { next: { revalidate: REVALIDATE_INFLACION } }
+      { next: { revalidate: REVALIDATE_INFLACION }, signal: AbortSignal.timeout(API_TIMEOUT_MS) }
     );
 
     if (!res.ok) {
@@ -190,7 +192,7 @@ async function fetchInflacionHistoryArgentinaDatos(): Promise<InflacionMensual[]
   try {
     const res = await fetch(
       `${ARGENTINADATOS_BASE}/v1/finanzas/indices/inflacion`,
-      { next: { revalidate: REVALIDATE_INFLACION } }
+      { next: { revalidate: REVALIDATE_INFLACION }, signal: AbortSignal.timeout(API_TIMEOUT_MS) }
     );
 
     if (!res.ok) {
@@ -265,7 +267,7 @@ async function fetchBcraSeries(
 ): Promise<BcraSeriesPoint[]> {
   try {
     const url = `${BCRA_BASE}/estadisticas/v4.0/monetarias/${id}?desde=${desde}&hasta=${hasta}&limit=1000`;
-    const res = await fetch(url, { next: { revalidate } });
+    const res = await fetch(url, { next: { revalidate }, signal: AbortSignal.timeout(API_TIMEOUT_MS) });
 
     if (!res.ok) {
       console.error(`[fetchBcraSeries] HTTP ${res.status} (serie ${id})`);
@@ -399,6 +401,7 @@ export async function fetchReservas(): Promise<ReservasBCRA | null> {
   try {
     const res = await fetch(`${BCRA_BASE}/estadisticas/v4.0/monetarias/1`, {
       next: { revalidate: REVALIDATE_RESERVAS },
+      signal: AbortSignal.timeout(API_TIMEOUT_MS),
     });
 
     if (!res.ok) {
@@ -463,6 +466,7 @@ export async function fetchReservasHistory(): Promise<ReservasHistoryEntry[]> {
   try {
     const res = await fetch(`${BCRA_BASE}/estadisticas/v4.0/monetarias/1`, {
       next: { revalidate: REVALIDATE_RESERVAS },
+      signal: AbortSignal.timeout(API_TIMEOUT_MS),
     });
 
     if (!res.ok) {

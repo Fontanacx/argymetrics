@@ -85,10 +85,12 @@ export default function Navbar({ isHome = false }: { isHome?: boolean }) {
         <div className="flex md:hidden items-center gap-3">
           <ThemeToggle />
           <button
+            type="button"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
+            aria-expanded={isMenuOpen}
             className="p-1.5 rounded-md transition-colors"
             style={{ color: "var(--text-primary)", background: isMenuOpen ? "var(--bg-card-hover)" : "transparent" }}
-            aria-label="Toggle menu"
+            aria-label={isMenuOpen ? "Cerrar menú" : "Abrir menú"}
           >
             {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -120,7 +122,6 @@ export default function Navbar({ isHome = false }: { isHome?: boolean }) {
             <div
               className="border-t pt-2"
               style={{ borderColor: "var(--border-subtle)" }}
-              onClick={() => setIsMenuOpen(false)}
             >
               <CardStylePicker showLabel />
             </div>

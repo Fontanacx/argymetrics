@@ -90,17 +90,15 @@ const COMPANY_LOGO_SOURCES: Record<string, string> = {
   "LOMA.BA": "/logos/loma.png",
 };
 
-export const INDEX_TICKERS = ["^MERV", "^GSPC", "^IXIC", "^DJI"];
+export const INDEX_TICKERS = ["^GSPC", "^IXIC", "^DJI"];
 
 export const INDEX_NAMES: Record<string, string> = {
-  "^MERV": "S&P Merval",
   "^GSPC": "S&P 500",
   "^IXIC": "Nasdaq",
   "^DJI": "Dow Jones",
 };
 
 export const INDEX_CURRENCIES: Record<string, "ARS" | "USD"> = {
-  "^MERV": "ARS",
   "^GSPC": "USD",
   "^IXIC": "USD",
   "^DJI": "USD",

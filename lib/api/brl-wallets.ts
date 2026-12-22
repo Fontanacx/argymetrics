@@ -1,5 +1,6 @@
 import type { BrlWalletRate } from "../types";
 import {
+  API_TIMEOUT_MS,
   BRL_WALLET_NAMES,
   BRL_WALLET_PROVIDER_IDS,
   COMPARAPIX_BASE,
@@ -22,7 +23,7 @@ export async function fetchBrlWalletRates(): Promise<BrlWalletRate[]> {
   try {
     const res = await fetch(`${COMPARAPIX_BASE}/quotes`, {
       next: { revalidate: REVALIDATE_BRL_WALLETS },
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(API_TIMEOUT_MS),
     });
 
     if (!res.ok) {
