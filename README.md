@@ -149,7 +149,7 @@ MIT. Los datos provistos son de caracter informativo y no constituyen asesoramie
 ## Validación
 
 ```bash
-pnpm typecheck   # tsc --noEmit
+pnpm typecheck   # next typegen + tsc --noEmit
 pnpm lint
 pnpm test        # node:test, sin dependencias extra (requiere Node 22.18+)
 pnpm build

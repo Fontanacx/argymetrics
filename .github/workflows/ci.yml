@@ -35,3 +35,7 @@ jobs:
 
       - name: Test
         run: pnpm test
+
+      # Sin INDEC_API_TOKEN el build usa los fallbacks.
+      - name: Build
+        run: pnpm build
