@@ -14,7 +14,7 @@ interface RankingTableProps {
 /** Ties with the first one are also the best option. */
 const isBest = (loss: number) => loss < 0.005;
 
-const CELL = "px-2 py-3 sm:px-4";
+const CELL = "px-1.5 py-3 first:pl-2.5 last:pr-2.5 sm:px-4 sm:first:pl-4 sm:last:pr-4";
 
 export default function RankingTable({ ranking, resultLabel, lossSuffix, formatResult, formatFee }: RankingTableProps) {
   return (
@@ -32,19 +32,22 @@ export default function RankingTable({ ranking, resultLabel, lossSuffix, formatR
           </tr>
         </thead>
         <tbody>
-          {ranking.map(({ wallet, price, fee, result, loss }, i) => (
+          {ranking.map(({ wallet, price, fee, result, loss }, i) => {
+            const detail =
+              wallet.nota ?? (fee === null ? null : `Comisión ${fee >= 0.05 ? formatFee(fee) : "0%"}`);
+            return (
             <tr key={wallet.id} className="border-t" style={{ borderColor: "var(--border-subtle)" }}>
               <th scope="row" className={`${CELL} text-left font-semibold`} style={{ color: "var(--text-primary)" }}>
                 <span className="flex items-center gap-1.5 sm:gap-3">
-                  <span className="w-3.5 shrink-0 text-right font-medium sm:w-5" style={{ color: "var(--text-muted)" }}>
+                  <span className="hidden w-5 shrink-0 text-right font-medium sm:inline" style={{ color: "var(--text-muted)" }}>
                     {i + 1}
                   </span>
                   <EntityLogo logo={wallet.logo} entidad={wallet.nombre} compact />
                   <span>
                     {wallet.nombre}
-                    {wallet.nota && (
+                    {detail && (
                       <span className="block text-[11px] font-normal" style={{ color: "var(--text-muted)" }}>
-                        {wallet.nota}
+                        {detail}
                       </span>
                     )}
                   </span>
@@ -52,11 +55,6 @@ export default function RankingTable({ ranking, resultLabel, lossSuffix, formatR
               </th>
               <td className={`${CELL} whitespace-nowrap text-right`} style={{ color: "var(--text-primary)" }}>
                 {formatARS(price)}
-                {fee !== null && (
-                  <span className="block text-[11px]" style={{ color: "var(--text-muted)" }}>
-                    Comisión {fee >= 0.05 ? formatFee(fee) : "0%"}
-                  </span>
-                )}
               </td>
               <td className={`${CELL} whitespace-nowrap text-right font-bold`} style={{ color: "var(--text-primary)" }}>
                 {formatResult(result)}
@@ -68,7 +66,8 @@ export default function RankingTable({ ranking, resultLabel, lossSuffix, formatR
                 </span>
               </td>
             </tr>
-          ))}
+            );
+          })}
         </tbody>
       </table>
     </div>
