@@ -1,6 +1,8 @@
 import { formatARS } from "@/lib/formatters/currency";
 import EntityLogo from "@/app/components/ui/EntityLogo";
 import type { RankedWallet } from "@/lib/utils/wallet-ranking";
+import EntityName from "@/app/components/ui/EntityName";
+import { getEntityLink } from "@/lib/constants/entity-links";
 
 interface RankingTableProps {
   ranking: RankedWallet[];
@@ -44,7 +46,7 @@ export default function RankingTable({ ranking, resultLabel, lossSuffix, formatR
                   </span>
                   <EntityLogo logo={wallet.logo} entidad={wallet.nombre} compact />
                   <span>
-                    {wallet.nombre}
+                    <EntityName nombre={wallet.nombre} href={getEntityLink(wallet.nombre)} />
                     {detail && (
                       <span className="block text-[11px] font-normal" style={{ color: "var(--text-muted)" }}>
                         {detail}

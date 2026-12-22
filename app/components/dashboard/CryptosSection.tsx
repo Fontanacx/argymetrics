@@ -6,7 +6,7 @@ import { CryptoStripSkeleton } from "@/app/components/ui";
 
 export function CryptosSectionSkeleton() {
   return (
-    <SectionShell title="Criptomonedas" icon={Coins}>
+    <SectionShell id="cripto" title="Criptomonedas" icon={Coins}>
       <CryptoStripSkeleton />
     </SectionShell>
   );
@@ -24,7 +24,7 @@ export default async function CryptosSection() {
   ]);
 
   return (
-    <SectionShell title="Criptomonedas" icon={Coins}>
+    <SectionShell id="cripto" title="Criptomonedas" icon={Coins}>
       <CryptoStrip cryptos={cryptos} btcHistory={btcHistory} ethHistory={ethHistory} />
     </SectionShell>
   );

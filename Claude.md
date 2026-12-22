@@ -110,6 +110,7 @@ lib/
     api.ts          ← API base URLs and revalidation intervals
     display.ts      ← DISPLAYED_CASAS, CASA_LABELS
     bandas.ts       ← BANDAS static constants (manual update required)
+    entity-links.ts ← Verified official sites of banks and wallets (never take these URLs from an API)
     cotizaciones.ts ← COTIZACIONES registry: one entry per detail page (/dolar/blue, /riesgo-pais...)
 
   utils/

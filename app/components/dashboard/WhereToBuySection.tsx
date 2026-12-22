@@ -5,6 +5,8 @@ import { fetchDollarEntities } from "@/lib/api/dollar-entities";
 import { formatARS } from "@/lib/formatters/currency";
 import EntityLogo from "@/app/components/ui/EntityLogo";
 import SectionShell from "./SectionShell";
+import EntityName from "@/app/components/ui/EntityName";
+import { getEntityLink } from "@/lib/constants/entity-links";
 
 const TOP = 4;
 
@@ -29,7 +31,7 @@ function CheapestList({ title, quotes }: { title: string; quotes: WalletQuote[] 
             <EntityLogo logo={logo} entidad={nombre} compact />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
-                {nombre}
+                <EntityName nombre={nombre} href={getEntityLink(nombre)} />
               </p>
               <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
                 {nota}

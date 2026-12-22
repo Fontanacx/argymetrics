@@ -8,6 +8,8 @@ import { depositInterest } from "@/lib/utils/term-deposit";
 import AmountInput from "@/app/components/ui/AmountInput";
 import ToggleGroup from "@/app/components/ui/ToggleGroup";
 import EntityLogo from "@/app/components/ui/EntityLogo";
+import EntityName from "@/app/components/ui/EntityName";
+import { getDepositLink } from "@/lib/constants/entity-links";
 
 interface BankRatesProps {
   rates: DepositRate[];
@@ -109,7 +111,9 @@ export default function BankRates({ rates, dollars, inflacion }: BankRatesProps)
                 <th scope="row" className={`${CELL} text-left font-semibold`} style={{ color: "var(--text-primary)" }}>
                   <span className="flex items-center gap-2.5 sm:gap-3">
                     <EntityLogo logo={logo} entidad={entidad} />
-                    {entidad}
+                    <span>
+                      <EntityName nombre={entidad} href={getDepositLink(entidad)} />
+                    </span>
                   </span>
                 </th>
                 <td className={`${CELL} text-right`} style={{ color: "var(--text-primary)" }}>

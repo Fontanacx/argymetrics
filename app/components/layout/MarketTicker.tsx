@@ -2,7 +2,7 @@ import type { DollarRate, RiesgoPais, CryptoRate, StockData, MarketIndex, Commod
 import { formatARS, formatPoints, formatUSD } from "@/lib/formatters/currency";
 import { formatValueAs } from "@/lib/formatters/value";
 import { isStale } from "@/lib/utils/history";
-import { INDEX_NAMES, getStockCurrency } from "@/lib/constants";
+import { INDEX_NAMES, STOCK_DISPLAY_SYMBOLS, getStockCurrency } from "@/lib/constants";
 
 // ---------------------------------------------------------------------------
 // Ticker item labels (short Bloomberg-style names)
@@ -107,7 +107,7 @@ export default function MarketTicker({ rates, riesgoPais, commodities, cryptos, 
   if (internationalStocks) {
     internationalStocks.forEach((stock) => {
       items.push({
-        label: stock.symbol.replace(/\.[A-Z]+$/, ""),
+        label: STOCK_DISPLAY_SYMBOLS[stock.symbol] ?? stock.symbol,
         value: formatValueAs(stock.price, getStockCurrency(stock.symbol)),
         change: stock.variation,
       });

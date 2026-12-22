@@ -143,6 +143,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* Los anclajes no quedan tapados por la barra fija. */
+  scroll-padding-top: 88px;
 }
 
 body {
@@ -375,23 +377,156 @@ body {
    Brand surfaces
    ========================================================================= */
 
-.brand-logo-surface {
-  border: 1px solid transparent;
-  border-radius: 12px;
-  background: transparent;
-  box-shadow: none;
+/* Barra de navegación */
+.navbar {
+  position: sticky;
+  z-index: 40;
+  top: 0;
+  border-bottom: 1px solid var(--border-primary);
+  background: color-mix(in srgb, var(--bg-secondary) 88%, transparent);
+  backdrop-filter: blur(16px);
 }
 
-.brand-logo-surface:hover {
-  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+.navbar-brand {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  border-radius: 10px;
+  color: var(--text-primary);
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 
-.dark .brand-logo-surface img {
-  filter: brightness(1.45) saturate(1.1) drop-shadow(0 0 0.75px rgba(255, 255, 255, 0.58));
+/* Placa blanca: el isotipo tiene azul marino, que se pierde en modo oscuro. */
+.navbar-brand-mark {
+  display: flex;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border-primary);
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 4px;
 }
 
-.brand-nav-link {
-  min-width: 40px;
+.navbar-brand-accent {
+  color: var(--color-accent);
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.nav-link:hover,
+.nav-link[aria-expanded="true"] {
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
+}
+
+.nav-link.is-active {
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+/* Sin `display`: lo define Tailwind para poder ocultarlo en escritorio. */
+.nav-icon-button {
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  color: var(--text-primary);
+}
+
+.nav-icon-button[aria-expanded="true"] {
+  background: var(--bg-card-hover);
+}
+
+.nav-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  border: 1px solid var(--border-primary);
+  border-radius: 14px;
+  background: var(--bg-secondary);
+  box-shadow: 0 16px 40px rgba(6, 31, 88, 0.16);
+  padding: 8px;
+}
+
+.dark .nav-panel {
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+
+.nav-panel-link {
+  display: flex;
+  gap: 12px;
+  border-radius: 10px;
+  padding: 10px;
+  color: var(--text-primary);
+  transition: background var(--transition-fast);
+}
+
+.nav-panel-link:hover,
+.nav-panel-link[aria-current="page"] {
+  background: var(--bg-card-hover);
+}
+
+.nav-panel-icon {
+  display: flex;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+.nav-mobile {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-primary);
+  background: var(--bg-secondary);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.16);
+  padding: 14px 16px 20px;
+}
+
+.nav-mobile-highlight {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.nav-link:focus-visible,
+.navbar-brand:focus-visible,
+.nav-icon-button:focus-visible,
+.nav-panel-link:focus-visible,
+.nav-mobile-highlight:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .brand-footer-lockup {
@@ -1135,8 +1270,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .brand-footer-lockup,
-  .brand-logo-surface img {
+  .brand-footer-lockup {
     transition: none;
   }
 }

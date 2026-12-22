@@ -1,9 +1,8 @@
 import Image, { type StaticImageData } from "next/image";
-import horizontalLogo from "@/logo/logo-horizontal.png";
 import stackedLogo from "@/logo/logo-stacked.png";
 import masterIcon from "@/logo/icon-master.png";
 
-type BrandLogoVariant = "horizontal" | "stacked" | "mark";
+type BrandLogoVariant = "stacked" | "mark";
 
 interface BrandLogoProps {
   variant?: BrandLogoVariant;
@@ -14,14 +13,13 @@ interface BrandLogoProps {
 }
 
 const logoAssets: Record<BrandLogoVariant, StaticImageData> = {
-  horizontal: horizontalLogo,
   stacked: stackedLogo,
   mark: masterIcon,
 };
 
 /** Shared logo lockups for navigation, brand surfaces and the footer. */
 export default function BrandLogo({
-  variant = "horizontal",
+  variant = "stacked",
   alt = "ArgyMetrics",
   className,
   priority = false,
