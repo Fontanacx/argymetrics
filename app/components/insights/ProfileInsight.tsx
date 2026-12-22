@@ -107,7 +107,7 @@ export function ProfileInsight({ profile, data }: ProfileInsightProps) {
     let sentiment: "positive" | "negative" | "neutral" = "neutral";
 
     if (verde >= 7) {
-      message = `Jornada positiva en BYMA. ${gainer?.symbol.replace(".BA","")} lidera con +${formatPercent(gainer?.variation || 0)}. Buen clima para revisar posiciones.`;
+      message = `Jornada positiva en BYMA. ${gainer?.symbol.replace(".BA","")} lidera con ${formatPercent(gainer?.variation || 0)}. Buen clima para revisar posiciones.`;
       icon = <CheckCircle2 size={18} />;
       color = "var(--color-positive)";
       sentiment = "positive";
@@ -117,7 +117,7 @@ export function ProfileInsight({ profile, data }: ProfileInsightProps) {
       color = "var(--color-negative)";
       sentiment = "negative";
     } else {
-      const gainerStr = (gainer?.variation || 0) > 0 ? `+${formatPercent(gainer?.variation || 0)}` : formatPercent(gainer?.variation || 0);
+      const gainerStr = formatPercent(gainer?.variation || 0);
       message = `Jornada mixta. Selectividad clave: ${gainer?.symbol.replace(".BA","")} sube ${gainerStr} mientras ${loser?.symbol.replace(".BA","")} retrocede ${formatPercent(loser?.variation || 0)}.`;
       icon = <TrendingUp size={18} />;
       color = "var(--color-accent)";
@@ -127,7 +127,7 @@ export function ProfileInsight({ profile, data }: ProfileInsightProps) {
     return (
       <div className="flex flex-col gap-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <MetricBox label={`Top Alza (${gainer?.symbol.replace(".BA","")})`} value={`+${formatPercent(gainer?.variation || 0)}`} valueColor="var(--color-positive)" />
+          <MetricBox label={`Top Alza (${gainer?.symbol.replace(".BA","")})`} value={`${formatPercent(gainer?.variation || 0)}`} valueColor="var(--color-positive)" />
           <MetricBox label={`Top Baja (${loser?.symbol.replace(".BA","")})`} value={`${formatPercent(loser?.variation || 0)}`} valueColor="var(--color-negative)" />
           <MetricBox label="Oro" value={formatPercent(data.gold.variation || 0)} colored />
           <MetricBox label="Petróleo Brent" value={formatPercent(data.brent.variation || 0)} colored />

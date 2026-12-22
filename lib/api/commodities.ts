@@ -3,25 +3,26 @@
 // Fetches Gold, Brent Oil, and Natural Gas prices from Yahoo Finance.
 // ---------------------------------------------------------------------------
 import type { CommodityQuote } from "../types";
-import { fetchYahooChart, parseYahooHistory } from "./yahoo";
+import { computeYahooVariation, fetchYahooChart, parseYahooHistory } from "./yahoo";
 
 /**
  * Fetches a single commodity quote from Yahoo Finance.
  */
 async function fetchYahooQuote(symbol: string, name: string): Promise<CommodityQuote | null> {
-  const data = await fetchYahooChart(symbol, "2d", 300);
+  const data = await fetchYahooChart(symbol, "5d", 300);
   if (!data) return null;
 
   const meta = data.meta;
-  const prevClose = meta.previousClose ?? meta.chartPreviousClose;
+  const price = meta.regularMarketPrice;
+  // Never use chartPreviousClose: it is the close before the requested range,
+  // not yesterday's.
+  const changePercent = price === undefined ? null : computeYahooVariation(data, price);
 
-  if (typeof meta.regularMarketPrice !== "number" || typeof prevClose !== "number") {
+  if (price === undefined || changePercent === null) {
     console.error(`[fetchYahooQuote] Invalid meta for ${symbol}`);
     return null;
   }
 
-  const price = meta.regularMarketPrice;
-  const changePercent = ((price - prevClose) / prevClose) * 100;
   // meta.regularMarketTime is a unix epoch timestamp in seconds
   const fecha = new Date((meta.regularMarketTime ?? Math.floor(Date.now() / 1000)) * 1000).toISOString();
 
@@ -52,11 +53,14 @@ export async function fetchCommodities(): Promise<CommodityQuote[]> {
 }
 
 /**
- * Fetches 1 year of historical daily closing prices for a given commodity symbol.
+ * Fetches historical daily closing prices (1 year by default) for a given commodity symbol.
  * Uses the shared `parseYahooHistory` helper for consistent date/value normalisation.
  */
-export async function fetchCommodityHistory(symbol: string): Promise<{ fecha: string; valor: number }[]> {
-  const data = await fetchYahooChart(symbol, "1y", 3600);
+export async function fetchCommodityHistory(
+  symbol: string,
+  range = "1y"
+): Promise<{ fecha: string; valor: number }[]> {
+  const data = await fetchYahooChart(symbol, range, 3600);
   if (!data) return [];
 
   if (data.timestamp.length === 0 || data.close.length === 0) {

@@ -8,6 +8,7 @@ import type {
   LatamCurrencyRate,
 } from "@/lib/types";
 import { formatARS } from "@/lib/formatters/currency";
+import { formatAmountInput, isAmountInput, parseAmountInput } from "@/lib/formatters/amount";
 import { CASA_LABELS, LATAM_FLAGS, LATAM_LABELS, LATAM_SYMBOLS } from "@/lib/constants";
 
 // ---------------------------------------------------------------------------
@@ -267,18 +268,18 @@ export default function CurrencyConverter({
   // Input handling
   // ---------------------------------------------------------------------------
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value.replace(/,/g, ".");
-    if (value === "") return setAmount("");
-    if (/^\d*\.?\d*$/.test(value)) setAmount(value);
+    // Tolerates pasted values such as "$ 1.500,50"
+    const value = e.target.value.replace(/[$\s]/g, "");
+    if (isAmountInput(value)) setAmount(value);
   };
 
   // ---------------------------------------------------------------------------
   // Conversion
   // ---------------------------------------------------------------------------
   // Cheap derived value: computed inline (React Compiler memoizes as needed).
-  const numAmount = parseFloat(amount || "0");
+  const numAmount = parseAmountInput(amount);
   const convertedAmount =
-    isNaN(numAmount) || numAmount === 0 || activeRate === 0
+    numAmount === 0 || activeRate === 0
       ? 0
       : isPesosTop
         ? numAmount / activeRate
@@ -395,7 +396,7 @@ export default function CurrencyConverter({
           <button
             onClick={() => {
               setIsPesosTop(!isPesosTop);
-              setAmount(convertedAmount > 0 ? convertedAmount.toFixed(2).replace(".00", "") : "");
+              setAmount(formatAmountInput(convertedAmount));
             }}
             className="flex items-center justify-center transition-colors hover:opacity-80"
             style={{ color: "var(--color-accent)" }}

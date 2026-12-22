@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Calendar, RotateCcw } from "lucide-react";
 import { useState } from "react";
+import { MIN_TIME_TRAVEL_DATE } from "@/lib/utils/time-travel";
 
 export function DatePicker() {
   const router = useRouter();
@@ -54,7 +55,7 @@ export function DatePicker() {
           type="date" 
           value={date}
           max={today}
-          min="2023-01-01" // Reasonable lookback limit
+          min={MIN_TIME_TRAVEL_DATE}
           onChange={handleDateChange}
           onClick={(e) => {
             // Some browsers open the picker on click anywhere in the input

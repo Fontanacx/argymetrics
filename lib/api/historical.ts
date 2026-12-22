@@ -337,24 +337,26 @@ export async function fetchDollarsWithHistory(): Promise<DollarWithHistory[]> {
 
 /**
  * Fetches the full price history for a dollar type, sliced to the
- * last 365 entries. Used for the analytics charts, not the sparklines.
+ * last `days` entries. Used for the analytics charts, not the sparklines.
  *
  * @param casa - Dollar type identifier (e.g. "blue", "oficial").
- * @returns Array of historical entries (up to 365), or empty array on failure.
+ * @param days - Maximum number of entries (365 by default).
+ * @returns Array of historical entries, or empty array on failure.
  */
 export async function fetchFullDollarHistory(
-  casa: DollarCasa
+  casa: DollarCasa,
+  days = 365
 ): Promise<DollarHistoryEntry[]> {
-  return fetchCasaHistory(casa, 365, "fetchFullDollarHistory");
+  return fetchCasaHistory(casa, days, "fetchFullDollarHistory");
 }
 
 /**
  * Fetches the full riesgo pais history from ArgentinaDatos, sliced to
- * the last 365 entries.
+ * the last `days` entries (365 by default).
  *
  * @returns Array of riesgo pais entries, or empty array on failure.
  */
-export async function fetchRiesgoPaisHistory(): Promise<RiesgoPaisHistoryEntry[]> {
+export async function fetchRiesgoPaisHistory(days = 365): Promise<RiesgoPaisHistoryEntry[]> {
   try {
     const res = await fetch(
       `${ARGENTINADATOS_BASE}/v1/finanzas/indices/riesgo-pais`,
@@ -373,7 +375,7 @@ export async function fetchRiesgoPaisHistory(): Promise<RiesgoPaisHistoryEntry[]
       return [];
     }
 
-    return parseRiesgoPaisHistory(data).slice(-365);
+    return parseRiesgoPaisHistory(data).slice(-days);
   } catch (error) {
     console.error("[fetchRiesgoPaisHistory] Network error", error);
     return [];

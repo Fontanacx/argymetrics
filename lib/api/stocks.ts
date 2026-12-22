@@ -2,9 +2,9 @@ import type { StockData } from "../types";
 import { STOCK_TICKERS, STOCK_NAMES, REVALIDATE_STOCKS } from "@/lib/constants";
 import { computeYahooVariation, fetchYahooChart, parseYahooHistory } from "./yahoo";
 
-export async function getArgentineStocks(): Promise<StockData[]> {
+export async function getArgentineStocks(range = "1y"): Promise<StockData[]> {
   const promises = STOCK_TICKERS.map(async (symbol): Promise<StockData | null> => {
-    const data = await fetchYahooChart(symbol, "1y", REVALIDATE_STOCKS);
+    const data = await fetchYahooChart(symbol, range, REVALIDATE_STOCKS);
     if (!data) return null;
 
     const meta = data.meta;
@@ -23,7 +23,7 @@ export async function getArgentineStocks(): Promise<StockData[]> {
     const low = meta.regularMarketDayLow ?? price;
     const volume = meta.regularMarketVolume ?? 0;
 
-    // 1-year daily history (structurally identical to StockHistoryEntry)
+    // Daily history over `range` (structurally identical to StockHistoryEntry)
     const history = parseYahooHistory(data.timestamp, data.close);
 
     const updatedAt = typeof meta.regularMarketTime === "number"

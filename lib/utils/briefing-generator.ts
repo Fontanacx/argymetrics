@@ -1,10 +1,10 @@
 import type { BriefingInput } from "@/lib/types";
-import { formatARS, formatPercent } from "@/lib/formatters/currency";
+import { formatARS, formatPercent, formatPercentUnsigned } from "@/lib/formatters/currency";
 
 export function generateBriefingText(data: BriefingInput): string {
   // 1. Mercado cambiario
   const brecha = data.brechaBlueOficial;
-  const dayStr = data.date.split(" ")[0] || "día"; // e.g. "lunes"
+  const dayStr = data.date.split(/[\s,]/)[0] || "día"; // "lunes, 16 de marzo..." → "lunes"
   
   let s1 = "";
   if (brecha < 5) {
@@ -18,7 +18,7 @@ export function generateBriefingText(data: BriefingInput): string {
   // 2. Indicadores macro
   let s2 = `El Riesgo País se ubica en ${Math.round(data.riesgoPais.value)} puntos y la inflación mensual más reciente fue del ${formatPercent(data.inflacion.value)} (${data.inflacion.date}).`;
   if (data.gold.variation !== null && Math.abs(data.gold.variation) > 1) {
-    s2 += ` El oro ${data.gold.variation > 0 ? "sube" : "baja"} un ${formatPercent(Math.abs(data.gold.variation))} en el mercado internacional.`;
+    s2 += ` El oro ${data.gold.variation > 0 ? "sube" : "baja"} un ${formatPercentUnsigned(Math.abs(data.gold.variation))} en el mercado internacional.`;
   }
 
   // 3. BYMA

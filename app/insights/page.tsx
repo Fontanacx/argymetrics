@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { BarChart3, CalendarDays } from "lucide-react";
 import { Navbar, Footer } from "@/app/components/layout";
 import { fetchDollarsWithHistory, fetchRiesgoPaisHistory, fetchFullDollarHistory } from "@/lib/api/historical";
@@ -11,13 +12,35 @@ import { DatePicker } from "@/app/components/insights/DatePicker";
 import { computeSemaforo } from "@/lib/utils/semaforo";
 import { generateBriefingText } from "@/lib/utils/briefing-generator";
 import { formatMonthYear } from "@/lib/formatters/date";
+import { todayBuenosAiresISO } from "@/lib/utils/bandas";
+import {
+  MIN_TIME_TRAVEL_DATE,
+  computeBrechaAsOf,
+  findValueAsOf,
+  parseTimeTravelDate,
+  shiftISODate,
+} from "@/lib/utils/time-travel";
 import type { BriefingInput } from "@/lib/types";
 
 export const revalidate = 0;
 
-export default async function InsightsPage(props: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
+/** Entries per series sent to the client, whatever the range fetched. */
+const CLIENT_HISTORY_DAYS = 365;
+
+export default async function InsightsPage(props: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
   const searchParams = await props.searchParams;
-  const dateParam = searchParams.date || null;
+  const today = todayBuenosAiresISO();
+  const dateParam = parseTimeTravelDate(searchParams.date, today);
+
+  // Invalid, future or out-of-range dates (and today's) go to the live view.
+  if (searchParams.date !== undefined && dateParam === null) redirect("/insights");
+
+  // Past dates need the series back to MIN_TIME_TRAVEL_DATE; the live view only
+  // uses the last year.
+  const historyDays = dateParam
+    ? Math.ceil((Date.parse(today) - Date.parse(MIN_TIME_TRAVEL_DATE)) / 86_400_000) + 1
+    : CLIENT_HISTORY_DAYS;
+  const yahooRange = dateParam ? "5y" : "1y";
 
   const [
     dollars, 
@@ -29,6 +52,7 @@ export default async function InsightsPage(props: { searchParams: Promise<{ [key
     blueHistory,
     oficialHistory,
     mepHistory,
+    cclHistory,
     stocks,
     btcHistory,
     ethHistory,
@@ -43,18 +67,19 @@ export default async function InsightsPage(props: { searchParams: Promise<{ [key
     fetchInflacion(),
     fetchCommodities(),
     fetchCryptos(),
-    fetchRiesgoPaisHistory(),
-    fetchFullDollarHistory("blue"),
-    fetchFullDollarHistory("oficial"),
-    fetchFullDollarHistory("bolsa"),
-    getArgentineStocks(),
-    fetchCryptoHistory("BTC-USD"),
-    fetchCryptoHistory("ETH-USD"),
+    fetchRiesgoPaisHistory(historyDays),
+    fetchFullDollarHistory("blue", historyDays),
+    fetchFullDollarHistory("oficial", historyDays),
+    fetchFullDollarHistory("bolsa", historyDays),
+    fetchFullDollarHistory("contadoconliqui", historyDays),
+    getArgentineStocks(yahooRange),
+    fetchCryptoHistory("BTC-USD", yahooRange),
+    fetchCryptoHistory("ETH-USD", yahooRange),
     fetchInflacionHistory(),
-    fetchCommodityHistory("GC=F"),
-    fetchCommodityHistory("BZ=F"),
+    fetchCommodityHistory("GC=F", yahooRange),
+    fetchCommodityHistory("BZ=F", yahooRange),
     fetchWalletDollars(),
-    fetchFullDollarHistory("cripto")
+    fetchFullDollarHistory("cripto", historyDays)
   ]);
 
   // Safely extract the target currencies with guaranteed fallbacks
@@ -68,32 +93,29 @@ export default async function InsightsPage(props: { searchParams: Promise<{ [key
   const rawBrent = commodities.find(c => c.name === "PETROLEO BRENT");
 
   // --- TIME TRAVEL LOGIC ---
-  const asOfDate = dateParam || new Date().toISOString().split("T")[0];
+  const asOfDate = dateParam ?? today;
   const isTimeTravel = !!dateParam;
 
-  function findHistMatch<T extends { fecha: string }>(history: T[], target: string, valKey: keyof T): { val: number, var: number | null } {
-    for (let i = history.length - 1; i >= 0; i--) {
-      if (history[i].fecha <= target) {
-         const val = Number(history[i][valKey]) || 0;
-         const prevVal = i > 0 ? Number(history[i-1][valKey]) : null;
-         const variation = prevVal && prevVal > 0 ? ((val - prevVal) / prevVal) * 100 : null;
-         return { val, var: variation };
-      }
-    }
-    return { val: 0, var: null };
+  function findHistMatch<K extends string>(
+    history: ({ fecha: string } & Record<K, number>)[],
+    target: string,
+    valKey: K
+  ): { val: number; var: number | null } {
+    const match = findValueAsOf(history, target, (entry) => entry[valKey]);
+    return { val: match?.value ?? 0, var: match?.variation ?? null };
   }
 
   const blue = isTimeTravel ? findHistMatch(blueHistory, asOfDate, "venta") : { val: rawBlue.rate.venta, var: rawBlue.variacion };
   const oficial = isTimeTravel ? findHistMatch(oficialHistory, asOfDate, "venta") : { val: rawOficial.rate.venta, var: rawOficial.variacion };
   const mep = isTimeTravel ? findHistMatch(mepHistory, asOfDate, "venta") : { val: rawMep.rate.venta, var: rawMep.variacion };
-  const ccl = isTimeTravel ? findHistMatch(rawCcl.history, asOfDate, "venta") : { val: rawCcl.rate.venta, var: rawCcl.variacion };
+  const ccl = isTimeTravel ? findHistMatch(cclHistory, asOfDate, "venta") : { val: rawCcl.rate.venta, var: rawCcl.variacion };
   const cripto = isTimeTravel ? findHistMatch(criptoHistoryFull, asOfDate, "venta") : { val: rawCripto.rate.venta, var: rawCripto.variacion };
   const gold = isTimeTravel ? findHistMatch(goldHistory, asOfDate, "valor") : { val: rawGold?.price || 0, var: rawGold?.changePercent || null };
   const brent = isTimeTravel ? findHistMatch(brentHistory, asOfDate, "valor") : { val: rawBrent?.price || 0, var: rawBrent?.changePercent || null };
   const rp = isTimeTravel ? findHistMatch(riesgoHistory, asOfDate, "valor") : { val: riesgoPais?.valor || 0, var: null }; // handled below for weekly
 
-  const rawBtc = cryptos["BTC"] || { valor: 0, variacion: null };
-  const rawEth = cryptos["ETH"] || { valor: 0, variacion: null };
+  const rawBtc = cryptos.btc || { valor: 0, variacion: null };
+  const rawEth = cryptos.eth || { valor: 0, variacion: null };
   const btc = isTimeTravel ? findHistMatch(btcHistory, asOfDate, "valor") : { val: rawBtc.valor, var: rawBtc.variacion };
   const eth = isTimeTravel ? findHistMatch(ethHistory, asOfDate, "valor") : { val: rawEth.valor, var: rawEth.variacion };
 
@@ -122,28 +144,15 @@ export default async function InsightsPage(props: { searchParams: Promise<{ [key
   // Calculations
   const brechaBlueOficial = oficial.val > 0 ? ((blue.val - oficial.val) / oficial.val) * 100 : 0;
   
-  let brechaBlueYesterday: number | null = null;
-  if (isTimeTravel) {
-    // Compare against the day *before* asOfDate, not asOfDate itself
-    const yesterday = new Date(asOfDate + "T12:00:00Z");
-    yesterday.setDate(yesterday.getDate() - 1);
-    const yesterdayStr = yesterday.toISOString().split("T")[0];
-    const pB = findHistMatch(blueHistory, yesterdayStr, "venta");
-    const pO = findHistMatch(oficialHistory, yesterdayStr, "venta");
-    if (pB && pO && pO.val > 0) brechaBlueYesterday = ((pB.val - pO.val) / pO.val) * 100;
-  } else if (blueHistory.length >= 2 && oficialHistory.length >= 2) {
-    const prevBlue = blueHistory[blueHistory.length - 2].venta;
-    const prevOficial = oficialHistory[oficialHistory.length - 2].venta;
-    if (prevOficial > 0) brechaBlueYesterday = ((prevBlue - prevOficial) / prevOficial) * 100;
-  }
+  // By calendar date, not by position: the history may not include today yet.
+  const brechaBlueYesterday = computeBrechaAsOf(blueHistory, oficialHistory, shiftISODate(asOfDate, -1));
 
   // RP weekly change
-  let rpWeeklyChange: number | null = null;
-  const filteredRpHist = isTimeTravel ? riesgoHistory.filter(r => r.fecha <= asOfDate) : riesgoHistory;
-  if (filteredRpHist.length >= 7) {
-    const prevRp = filteredRpHist[filteredRpHist.length - 7].valor;
-    if (prevRp > 0) rpWeeklyChange = (rp.val - prevRp) / prevRp * 100;
-  }
+  const rpWeekAgo = findValueAsOf(riesgoHistory, shiftISODate(asOfDate, -7), (entry) => entry.valor);
+  const rpWeeklyChange =
+    rpWeekAgo && rpWeekAgo.value > 0 && rp.val > 0
+      ? ((rp.val - rpWeekAgo.value) / rpWeekAgo.value) * 100
+      : null;
 
   // Stocks
   const currentStocks = stocks.map(s => {
@@ -208,6 +217,8 @@ export default async function InsightsPage(props: { searchParams: Promise<{ [key
   };
 
 
+  const recent = <T,>(history: T[]): T[] => history.slice(-CLIENT_HISTORY_DAYS);
+
   const semaforoItems = computeSemaforo(briefingInput);
   const briefingText = generateBriefingText(briefingInput);
 
@@ -253,18 +264,18 @@ export default async function InsightsPage(props: { searchParams: Promise<{ [key
            <DailyInsights 
              dollars={dollars}
              cryptos={cryptos}
-             cryptoHistory={{ btc: btcHistory, eth: ethHistory }}
+             cryptoHistory={{ btc: recent(btcHistory), eth: recent(ethHistory) }}
              riesgoPais={riesgoPais}
              inflacion={inflacion}
              commodities={commodities}
              indicatorHistory={{
-               riesgoPais: riesgoHistory,
+               riesgoPais: recent(riesgoHistory),
                inflacion: inflacionHistory,
-               gold: goldHistory,
-               brent: brentHistory,
+               gold: recent(goldHistory),
+               brent: recent(brentHistory),
              }}
              walletDollars={enrichedWalletDollars}
-             stocks={stocks}
+             stocks={stocks.map((s) => ({ ...s, history: recent(s.history) }))}
              briefing={{ input: briefingInput, text: briefingText, semaforo: semaforoItems }}
            />
         </div>

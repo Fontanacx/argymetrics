@@ -171,6 +171,12 @@ describe("Acciones BYMA", () => {
     assert.equal(r.descripcion, "7/10 acciones en rojo · YPFD la mayor caída (-4.1%)");
   });
 
+  test("el total es la cantidad real de acciones, incluidas las neutras", () => {
+    const once = [...Array.from({ length: 10 }, (_, i) => makeStock(`T${i}.BA`, 1)), makeStock("N.BA", 0)];
+    const r = item("Acciones BYMA", makeBriefing({ stocksEnVerde: 10, stocksEnRojo: 0, stocks: once }));
+    assert.match(r.descripcion, /^10\/11 acciones en verde/);
+  });
+
   test("lista de acciones vacía no rompe", () => {
     const r = item("Acciones BYMA", makeBriefing({ stocksEnVerde: 8, stocksEnRojo: 2, stocks: [] }));
     assert.equal(r.status, "verde");

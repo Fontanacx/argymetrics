@@ -112,6 +112,8 @@ export function computeSemaforo(data: BriefingInput): SemaforoItem[] {
   // 5. Acciones BYMA
   const verde = data.stocksEnVerde;
   const rojo = data.stocksEnRojo;
+  // Incluye las acciones sin variación, que no suman en verde ni en rojo.
+  const total = Math.max(data.stocks.length, verde + rojo);
   
   let statusByma: "verde" | "amarillo" | "rojo" = "rojo";
   let tituloByma = "NEGATIVO";
@@ -135,7 +137,7 @@ export function computeSemaforo(data: BriefingInput): SemaforoItem[] {
   if (verde === 0 && rojo === 0) {
     descByma = "Jornada neutra o feriado bursátil · Sin variaciones";
   } else if (statusByma === "verde") {
-    descByma = `${verde}/10 acciones en verde · ${topGainer?.symbol.replace(".BA","")} lidera (+${(topGainer?.variation || 0).toFixed(1)}%)`;
+    descByma = `${verde}/${total} acciones en verde · ${topGainer?.symbol.replace(".BA","")} lidera (+${(topGainer?.variation || 0).toFixed(1)}%)`;
   } else if (statusByma === "amarillo") {
     // If mixed, show both gainer and loser, but check if they exist and format correctly
     const gainerVar = topGainer?.variation || 0;
@@ -144,7 +146,7 @@ export function computeSemaforo(data: BriefingInput): SemaforoItem[] {
     const loserStr = loserVar > 0 ? `+${loserVar.toFixed(1)}%` : `${loserVar.toFixed(1)}%`;
     descByma = `Mercado mixto · ${topGainer?.symbol.replace(".BA","")} ${gainerStr} · ${topLoser?.symbol.replace(".BA","")} ${loserStr}`;
   } else {
-    descByma = `${rojo}/10 acciones en rojo · ${topLoser?.symbol.replace(".BA","")} la mayor caída (${(topLoser?.variation || 0).toFixed(1)}%)`;
+    descByma = `${rojo}/${total} acciones en rojo · ${topLoser?.symbol.replace(".BA","")} la mayor caída (${(topLoser?.variation || 0).toFixed(1)}%)`;
   }
 
   items.push({

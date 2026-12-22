@@ -27,6 +27,11 @@ describe("mercado cambiario", () => {
     assert.match(text, /la brecha Blue-Oficial alcanza el \+20,0%/);
   });
 
+  test("la coma de la fecha es-AR no se duplica", () => {
+    const text = generateBriefingText(makeBriefing({ date: "lunes, 16 de marzo de 2026", brechaBlueOficial: 3 }));
+    assert.match(text, /este lunes, con/);
+  });
+
   test("fecha vacía usa el día genérico", () => {
     const text = generateBriefingText(makeBriefing({ date: "" }));
     assert.match(text, /este día,/);
@@ -44,8 +49,8 @@ describe("indicadores macro", () => {
 
   test("menciona el oro solo si varía más de 1%", () => {
     assert.doesNotMatch(generateBriefingText(makeBriefing({ gold: { value: 3000, variation: 0.5 } })), /oro/i);
-    assert.match(generateBriefingText(makeBriefing({ gold: { value: 3000, variation: 2 } })), /El oro sube un \+2,0%/);
-    assert.match(generateBriefingText(makeBriefing({ gold: { value: 3000, variation: -2 } })), /El oro baja un \+2,0%/);
+    assert.match(generateBriefingText(makeBriefing({ gold: { value: 3000, variation: 2 } })), /El oro sube un 2,0%/);
+    assert.match(generateBriefingText(makeBriefing({ gold: { value: 3000, variation: -2 } })), /El oro baja un 2,0%/);
   });
 });
 
